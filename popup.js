@@ -1,6 +1,9 @@
+// Home Theater Remote — controls Dune HD and Zidoo media players on your home network.
+
+// ---------- Key tables ----------
 // Dune HD IR codes (NEC, customer code 00 BF). Value = the data byte.
 // The IP Control API wants the 4 bytes reversed: e.g. RIGHT "00 BF 18 E7" -> "E718BF00".
-const KEYS = {
+const DUNE_KEYS = {
   POWER: 0x43, POWER_ON: 0x5F, POWER_OFF: 0x5E, EJECT: 0x10, MUTE: 0x46, MODE: 0x45,
   A: 0x40, B: 0x1F, C: 0x00, D: 0x41,
   N1: 0x0B, N2: 0x0C, N3: 0x0D, N4: 0x0E, N5: 0x0F, N6: 0x01, N7: 0x11, N8: 0x12, N9: 0x13, N0: 0x0A,
@@ -11,6 +14,27 @@ const KEYS = {
   PLAY: 0x48, PAUSE: 0x1E, PREV: 0x49, NEXT: 0x1D, STOP: 0x19, SLOW: 0x1A, REW: 0x1C, FWD: 0x1B,
   SUBTITLE: 0x54, AUDIO: 0x44,
   RECENT: 0x61, FAVORITES: 0x74, TV: 0x63, MOVIES: 0x47, MUSIC: 0x58,
+};
+
+// Zidoo HTTP remote keys (sent to /ZidooControlCenter/RemoteControl/sendkey?key=...).
+const ZIDOO_KEYS = {
+  POWER: "Key.PowerOn", POWER_ON: "Key.PowerOn", MUTE: "Key.Mute",
+  A: "Key.UserDefine_A", B: "Key.UserDefine_B", C: "Key.UserDefine_C", D: "Key.UserDefine_D",
+  N0: "Key.Number_0", N1: "Key.Number_1", N2: "Key.Number_2", N3: "Key.Number_3", N4: "Key.Number_4",
+  N5: "Key.Number_5", N6: "Key.Number_6", N7: "Key.Number_7", N8: "Key.Number_8", N9: "Key.Number_9",
+  CLEAR: "Key.Cancel", VOL_UP: "Key.VolumeUp", VOL_DOWN: "Key.VolumeDown",
+  PAGE_UP: "Key.PageUP", PAGE_DOWN: "Key.PageDown",
+  UP: "Key.Up", DOWN: "Key.Down", LEFT: "Key.Left", RIGHT: "Key.Right", ENTER: "Key.Ok", RETURN: "Key.Back",
+  INFO: "Key.Info", POPUP_MENU: "Key.PopMenu", TOP_MENU: "Key.Menu",
+  PLAY: "Key.MediaPlay.Pause", PAUSE: "Key.MediaPause", PREV: "Key.MediaPrev", NEXT: "Key.MediaNext",
+  STOP: "Key.MediaStop", REW: "Key.MediaBackward", FWD: "Key.MediaForward",
+  SUBTITLE: "Key.Subtitle", AUDIO: "Key.Audio", MOVIES: "Key.movie", MUSIC: "Key.music",
+};
+const ZIDOO_CMDS = { main_screen: "Key.Home", standby: "Key.PowerOn.Standby" };
+
+const TYPES = {
+  dune: { label: "Dune HD", ports: [["80", "80 (most models)"], ["11080", "11080 (Google-certified / ATV models)"]] },
+  zidoo: { label: "Zidoo", ports: [["9529", "9529"]] },
 };
 
 const LABELS = {
@@ -24,11 +48,13 @@ const hex = n => n.toString(16).toUpperCase().padStart(2, "0");
 const irCode = d => hex(0xFF - d) + hex(d) + "BF00";
 
 const $ = id => document.getElementById(id);
-// Players: [{ id, name, ip, port }]. cfg is the currently selected player.
+// Players: [{ id, name, ip, port, type }]. cfg is the currently selected player.
 let players = [];
 let currentId = null;
 let editingId = null; // player shown in the settings form; null = adding a new one
-let cfg = { ip: "", port: "80" };
+let cfg = { ip: "", port: "80", type: "dune" };
+let lastLabel = "Connected";
+const isZidoo = () => cfg.type === "zidoo";
 
 function cleanIp(v) {
   return v.trim().replace(/^https?:\/\//, "").replace(/[\/:].*$/, "");
@@ -51,19 +77,37 @@ function isLocalHost(host) {
   return !host.includes(".") || /\.(local|lan|home\.arpa|internal)$/.test(host);
 }
 
-// Match patterns ignore the port, so this covers both port 80 and 11080.
+// Match patterns ignore the port, so this covers 80, 11080 and 9529.
 const originPattern = ip => `http://${ip}/*`;
-
-function base() {
-  const host = cfg.port && cfg.port !== "80" ? `${cfg.ip}:${cfg.port}` : cfg.ip;
-  return `http://${host}/cgi-bin/do`;
-}
+const hostPort = (p = cfg) => (p.port && p.port !== "80" ? `${p.ip}:${p.port}` : p.ip);
+const duneBase = () => `http://${hostPort()}/cgi-bin/do`;
 
 function setStatus(kind, text) {
   $("dot").className = "dot " + (kind || "");
   $("state").textContent = text;
 }
+function setOk(label) {
+  lastLabel = label;
+  setStatus("ok", players.length > 1 ? `${cfg.name}: ${label}` : label);
+}
 
+async function fetchWithTimeout(url, ms = 4000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function guard() {
+  if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("bad", "Add your player"); return false; }
+  if (!isLocalHost(cfg.ip)) { setStatus("bad", "Blocked: not a home-network address"); return false; }
+  return true;
+}
+
+// ---------- Dune driver ----------
 function parseResult(xmlText) {
   const out = {};
   try {
@@ -79,32 +123,71 @@ const STATE_LABELS = {
 };
 
 async function call(params, quiet) {
-  if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("bad", "Add your player"); return null; }
-  if (!isLocalHost(cfg.ip)) { setStatus("bad", "Blocked: not a home-network address"); return null; }
-  const url = base() + "?" + new URLSearchParams(params).toString();
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 4000);
+  if (!guard()) return null;
   if (!quiet) setStatus("busy", "Sending…");
   try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+    const res = await fetchWithTimeout(duneBase() + "?" + new URLSearchParams(params).toString());
     const r = parseResult(await res.text());
     if (r.command_status && r.command_status !== "ok") {
       setStatus("bad", r.error_description || r.command_status);
     } else {
-      const label = STATE_LABELS[r.player_state] || r.player_state || "Connected";
-      setStatus("ok", players.length > 1 ? `${cfg.name}: ${label}` : label);
+      setOk(STATE_LABELS[r.player_state] || r.player_state || "Connected");
       updateNowPlaying(r);
     }
     return r;
   } catch (e) {
     setStatus("bad", "Can't reach " + (cfg.name || cfg.ip));
     return null;
-  } finally {
-    clearTimeout(t);
   }
 }
 
-const sendKey = k => KEYS[k] !== undefined && call({ cmd: "ir_code", ir_code: irCode(KEYS[k]) });
+// ---------- Zidoo driver ----------
+async function zCall(path, params, quiet) {
+  if (!guard()) return null;
+  if (!quiet) setStatus("busy", "Sending…");
+  try {
+    const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+    const res = await fetchWithTimeout(`http://${hostPort()}/${path}${qs}`);
+    const j = await res.json();
+    if (!quiet) setOk(lastLabel);
+    return j;
+  } catch (e) {
+    setStatus("bad", "Can't reach " + (cfg.name || cfg.ip));
+    return null;
+  }
+}
+const zKey = key => zCall("ZidooControlCenter/RemoteControl/sendkey", { key });
+
+// ---------- Common actions ----------
+function sendKey(k) {
+  if (isZidoo()) return ZIDOO_KEYS[k] ? zKey(ZIDOO_KEYS[k]) : null;
+  return DUNE_KEYS[k] !== undefined ? call({ cmd: "ir_code", ir_code: irCode(DUNE_KEYS[k]) }) : null;
+}
+
+function sendCmd(cmd) {
+  if (isZidoo()) return ZIDOO_CMDS[cmd] ? zKey(ZIDOO_CMDS[cmd]) : null;
+  return call({ cmd });
+}
+
+async function refreshStatus(quiet) {
+  if (!isZidoo()) return call({ cmd: "status" }, quiet);
+  const j = await zCall("ZidooVideoPlay/getPlayStatus", null, true);
+  if (!j) return null;
+  const v = j.status === 200 && j.video;
+  if (v && v.path) {
+    setOk(v.status === 1 ? "Playing" : v.status === 2 ? "Paused" : "Stopped");
+    showNowPlaying({
+      playing: true,
+      title: v.title || String(v.path).split("/").pop(),
+      pos: (+v.currentPosition || 0) / 1000,
+      dur: (+v.duration || 0) / 1000,
+    });
+  } else {
+    setOk("Ready");
+    showNowPlaying({ playing: false });
+  }
+  return j;
+}
 
 function flash(el) {
   if (!el) return;
@@ -114,11 +197,25 @@ function flash(el) {
 
 function showSettings(show) { $("settings").classList.toggle("hidden", !show); }
 
+// Grey out buttons the selected player type doesn't have.
+function applyTypeUI() {
+  document.querySelectorAll("button[data-k]").forEach(b => {
+    const k = b.dataset.k;
+    b.disabled = isZidoo() ? !ZIDOO_KEYS[k] : DUNE_KEYS[k] === undefined;
+  });
+  document.querySelectorAll("button[data-cmd]").forEach(b => {
+    b.disabled = isZidoo() && !ZIDOO_CMDS[b.dataset.cmd];
+  });
+  $("navMenuHint").textContent = isZidoo()
+    ? "Click a folder to open it or a file to play it"
+    : "Click to open or play · right-click for the item's menu on the TV";
+}
+
 // Buttons
 document.querySelectorAll("button[data-k]").forEach(b =>
   b.addEventListener("click", () => sendKey(b.dataset.k)));
 document.querySelectorAll("button[data-cmd]").forEach(b =>
-  b.addEventListener("click", () => call({ cmd: b.dataset.cmd })));
+  b.addEventListener("click", () => sendCmd(b.dataset.cmd)));
 
 $("gear").addEventListener("click", () => {
   const show = $("settings").classList.contains("hidden");
@@ -129,12 +226,15 @@ $("openTab").addEventListener("click", () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?tab=1") });
   window.close();
 });
+
+// ---------- Players ----------
 const playerById = id => players.find(p => p.id === id);
 const persist = () => chrome.storage.local.set({ players, currentId });
 
 function selectPlayer(id) {
   currentId = id;
-  cfg = playerById(id) || { ip: "", port: "80" };
+  cfg = playerById(id) || { ip: "", port: "80", type: "dune" };
+  applyTypeUI();
 }
 
 function renderPlayers() {
@@ -149,15 +249,29 @@ function renderPlayers() {
   sel.classList.toggle("hidden", players.length < 2);
 }
 
+function fillPorts(type, value) {
+  const sel = $("port");
+  sel.replaceChildren(...TYPES[type].ports.map(([v, label]) => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = label;
+    return o;
+  }));
+  sel.value = TYPES[type].ports.some(([v]) => v === value) ? value : TYPES[type].ports[0][0];
+}
+
 function loadForm(id) {
   editingId = id;
   const p = playerById(id);
   $("formTitle").textContent = p ? `Edit ${p.name}` : "Add a player";
+  $("ptype").value = p ? p.type : "dune";
   $("name").value = p ? p.name : "";
   $("ip").value = p ? p.ip : "";
-  $("port").value = p ? p.port : "80";
+  fillPorts($("ptype").value, p ? p.port : "");
   $("remove").classList.toggle("hidden", !p);
 }
+
+$("ptype").addEventListener("change", e => fillPorts(e.target.value, ""));
 
 async function checkCurrent() {
   if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("", "Add your player"); return; }
@@ -168,18 +282,16 @@ async function checkCurrent() {
     setStatus("bad", "Click Save to allow access to " + cfg.name);
     return;
   }
-  call({ cmd: "status" }, true);
+  await refreshStatus(true);
 }
 
-$("save").addEventListener("click", async () => {
-  const ip = cleanIp($("ip").value);
+async function savePlayer({ name, ip, port, type }) {
   if (!ip) { setStatus("bad", "Enter an IP address"); return; }
   if (!isLocalHost(ip)) { setStatus("bad", "Use a home-network address (e.g. 192.168.x.x or 10.x.x.x)"); return; }
-  const port = $("port").value;
-  const name = $("name").value.trim() || `Dune ${players.length + (editingId ? 0 : 1)}`;
+  name = name || `${TYPES[type].label} ${players.length + (editingId ? 0 : 1)}`;
   let p = playerById(editingId);
-  if (p) Object.assign(p, { name, ip, port });
-  else { p = { id: Date.now().toString(36), name, ip, port }; players.push(p); }
+  if (p) Object.assign(p, { name, ip, port, type });
+  else { p = { id: Date.now().toString(36), name, ip, port, type }; players.push(p); }
   selectPlayer(p.id);
   loadForm(p.id);
   renderPlayers();
@@ -194,8 +306,15 @@ $("save").addEventListener("click", async () => {
     return;
   }
   if (!granted) { setStatus("bad", "Access to the player was not allowed"); return; }
-  const r = await call({ cmd: "status" });
+  lastKey = "";
+  zStack = [];
+  const r = await refreshStatus();
   if (r) showSettings(false);
+}
+
+$("save").addEventListener("click", () => {
+  const type = $("ptype").value;
+  savePlayer({ name: $("name").value.trim(), ip: cleanIp($("ip").value), port: $("port").value, type });
 });
 
 $("addNew").addEventListener("click", () => loadForm(null));
@@ -219,11 +338,13 @@ $("remove").addEventListener("click", async () => {
 $("player").addEventListener("change", async e => {
   selectPlayer(e.target.value);
   lastKey = "";
+  zStack = [];
   $("np").classList.add("hidden");
   await persist();
   loadForm(currentId);
   setStatus("busy", "Connecting to " + cfg.name + "…");
-  checkCurrent();
+  await checkCurrent();
+  if (!$("nav").classList.contains("hidden")) showTab("nav");
 });
 
 let windowId = null;
@@ -236,6 +357,79 @@ $("openPanel").addEventListener("click", async () => {
   }
 });
 
+// ---------- Find players on the network ----------
+// Without access to an address, the extension can only tell whether something
+// answers there, not what it is. Port 9529 is Zidoo's control port, so a reply
+// there is very likely a Zidoo. Many devices answer on port 80, so those are
+// listed as "possible Dune" and confirmed after you add one.
+async function probe(url, ms = 1500) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    await fetch(url, { mode: "no-cors", signal: ctrl.signal, cache: "no-store" });
+    return true;
+  } catch (_) {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function scanPrefix() {
+  const sources = [cleanIp($("ip").value), cfg.ip, ...players.map(p => p.ip)];
+  for (const ip of sources) {
+    const m = String(ip || "").match(/^(\d+\.\d+\.\d+)\.\d+$/);
+    if (m && isLocalHost(ip)) return m[1];
+  }
+  return "192.168.1";
+}
+
+let scanning = false;
+$("scan").addEventListener("click", async () => {
+  if (scanning) return;
+  scanning = true;
+  const prefix = scanPrefix();
+  const known = new Set(players.map(p => p.ip));
+  const list = $("scanList");
+  list.replaceChildren();
+  const found = [];
+  const hosts = Array.from({ length: 254 }, (_, i) => `${prefix}.${i + 1}`);
+  let done = 0;
+  const worker = async () => {
+    while (hosts.length) {
+      const ip = hosts.shift();
+      const [zidoo, web] = await Promise.all([probe(`http://${ip}:9529/`), probe(`http://${ip}/`)]);
+      if (zidoo) found.push({ ip, type: "zidoo" });
+      else if (web) found.push({ ip, type: "dune" });
+      done++;
+      $("scanMsg").textContent = `Checking ${prefix}.1–254… ${Math.round(done / 2.54)}%`;
+    }
+  };
+  await Promise.all(Array.from({ length: 24 }, worker));
+  scanning = false;
+  found.sort((a, b) => (a.type === b.type ? +a.ip.split(".")[3] - +b.ip.split(".")[3] : a.type === "zidoo" ? -1 : 1));
+  $("scanMsg").textContent = found.length
+    ? `Found ${found.length} device${found.length === 1 ? "" : "s"} on ${prefix}.x. Click one to fill in the form.`
+    : `Nothing answered on ${prefix}.x.`;
+  list.replaceChildren(...found.map(f => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const saved = known.has(f.ip);
+    b.textContent = `${f.type === "zidoo" ? "🎬 Zidoo player" : "🌐 Web device (could be a Dune)"} — ${f.ip}${saved ? " · already added" : ""}`;
+    b.disabled = saved;
+    b.addEventListener("click", () => {
+      loadForm(null);
+      $("ptype").value = f.type;
+      fillPorts(f.type, "");
+      $("ip").value = f.ip;
+      $("name").focus();
+      $("scanMsg").textContent = "Give it a name and click Save & test.";
+    });
+    li.append(b);
+    return li;
+  }));
+});
+
 // ---------- Now playing ----------
 let seeking = false;
 const fmtTime = sec => {
@@ -244,49 +438,102 @@ const fmtTime = sec => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
 };
 
-function updateNowPlaying(r) {
-  const playing = /_playback$/.test(r.player_state || "");
+function showNowPlaying({ playing, title, pos, dur }) {
   $("np").classList.toggle("hidden", !playing);
   if (!playing) return;
-  const title = r.playback_caption || (r.playback_url || "").split("/").pop() || "Playing";
-  $("npTitle").textContent = title;
-  $("npTitle").title = title;
-  const dur = +r.playback_duration || 0;
-  $("npSeek").max = String(dur || 1);
+  $("npTitle").textContent = title || "Playing";
+  $("npTitle").title = title || "";
+  $("npSeek").max = String(Math.floor(dur) || 1);
   $("npSeek").disabled = !dur;
   $("npDur").textContent = fmtTime(dur);
   if (!seeking) {
-    $("npSeek").value = r.playback_position || 0;
-    $("npPos").textContent = fmtTime(r.playback_position);
+    $("npSeek").value = Math.floor(pos || 0);
+    $("npPos").textContent = fmtTime(pos);
   }
+}
+
+// Dune status -> now playing
+function updateNowPlaying(r) {
+  if (!r.player_state) return;
+  showNowPlaying({
+    playing: /_playback$/.test(r.player_state),
+    title: r.playback_caption || (r.playback_url || "").split("/").pop(),
+    pos: +r.playback_position || 0,
+    dur: +r.playback_duration || 0,
+  });
 }
 
 $("npSeek").addEventListener("input", e => { seeking = true; $("npPos").textContent = fmtTime(e.target.value); });
 $("npSeek").addEventListener("change", async e => {
-  await call({ cmd: "set_playback_state", position: String(Math.floor(e.target.value)) });
+  const sec = Math.floor(e.target.value);
+  if (isZidoo()) {
+    // The Zidoo API spells this parameter "positon"; "position" is sent too in case firmware fixes it.
+    await zCall("ZidooVideoPlay/seekTo", { positon: String(sec * 1000), position: String(sec * 1000) });
+  } else {
+    await call({ cmd: "set_playback_state", position: String(sec) });
+  }
   seeking = false;
 });
 
-// ---------- Navigator (mirrors the file browser on the TV) ----------
+// ---------- Navigator ----------
 let navTimer = null;
 let lastUi = null;
 let lastKey = "";
+let navItems = []; // [{ label, icon, onClick, onMenu }]
 
+function renderCrumbs(path) {
+  const crumbs = $("crumbs");
+  crumbs.replaceChildren();
+  path.forEach((p, i) => {
+    if (i) crumbs.append(" › ");
+    const el = document.createElement(i === path.length - 1 ? "b" : "span");
+    el.textContent = p;
+    crumbs.append(el);
+  });
+}
+
+function renderList(items, msgOverride) {
+  navItems = items;
+  const filter = $("navFilter").value.trim().toLowerCase();
+  const shown = items.filter(it => !filter || it.label.toLowerCase().includes(filter));
+  $("navMsg").textContent = msgOverride || (filter
+    ? `${shown.length} of ${items.length} items match`
+    : `${items.length} item${items.length === 1 ? "" : "s"}`);
+  $("navList").replaceChildren(...shown.map(it => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const ico = document.createElement("span");
+    ico.className = "ico";
+    ico.textContent = it.icon;
+    ico.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.textContent = it.label;
+    b.append(ico, name);
+    b.addEventListener("click", it.onClick);
+    if (it.onMenu) b.addEventListener("contextmenu", e => { e.preventDefault(); it.onMenu(); });
+    li.append(b);
+    return li;
+  }));
+}
+
+function navMessage(text) {
+  navItems = [];
+  $("navList").replaceChildren();
+  $("navMsg").textContent = text;
+}
+
+// --- Dune: mirrors the file browser on the TV ---
 async function getUiState() {
   if (!cfg.ip || !isLocalHost(cfg.ip)) return null;
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 4000);
   try {
-    const res = await fetch(base() + "?cmd=ui_state&result_syntax=json", { signal: ctrl.signal, cache: "no-store" });
+    const res = await fetchWithTimeout(duneBase() + "?cmd=ui_state&result_syntax=json");
     return await res.json();
   } catch (_) {
     return null;
-  } finally {
-    clearTimeout(t);
   }
 }
 
-function iconFor(item) {
+function duneIcon(item) {
   const i = (item.icon || "").toLowerCase();
   if (/folder|dir/.test(i)) return "📁";
   if (/video|movie|dvd|bluray|bd_/.test(i)) return "🎬";
@@ -297,95 +544,111 @@ function iconFor(item) {
   return "•";
 }
 
-function renderNav(ui) {
-  const list = $("navList");
-  const msg = $("navMsg");
-  if (!ui) {
-    lastKey = "";
-    list.replaceChildren();
-    $("crumbs").replaceChildren();
-    msg.textContent = "Can't reach " + (cfg.name || cfg.ip || "the player");
-    return;
-  }
+function renderDune(ui) {
+  if (!ui) { lastKey = ""; renderCrumbs([]); navMessage("Can't reach " + (cfg.name || cfg.ip || "the player")); return; }
   if (ui.player_state) {
     updateNowPlaying(ui);
-    const label = STATE_LABELS[ui.player_state] || ui.player_state;
-    setStatus("ok", players.length > 1 ? `${cfg.name}: ${label}` : label);
+    setOk(STATE_LABELS[ui.player_state] || ui.player_state);
   }
-  const screen = ui.ui_state && ui.ui_state.screen;
   if (!ui.ui_state) {
-    lastKey = "";
-    list.replaceChildren();
-    $("crumbs").replaceChildren();
-    msg.textContent = "This player's firmware doesn't support the Navigator (needs IP Control protocol 5 or newer).";
+    lastKey = ""; renderCrumbs([]);
+    navMessage("This player's firmware doesn't support the Navigator (needs IP Control protocol 5 or newer).");
     return;
   }
-  const filter = $("navFilter").value.trim().toLowerCase();
-  const key = JSON.stringify([ui.ui_state.version, screen && screen.items_version, screen && screen.folder_id, filter, (ui.ui_state.dialogs || []).length]);
+  const screen = ui.ui_state.screen;
+  const dialogs = (ui.ui_state.dialogs || []).length;
+  const key = JSON.stringify([ui.ui_state.version, screen && screen.items_version, screen && screen.folder_id, dialogs]);
   if (key === lastKey) return;
   lastKey = key;
-
-  // Breadcrumbs
-  const path = (screen && screen.navigator_path) || [];
-  const crumbs = $("crumbs");
-  crumbs.replaceChildren();
-  path.forEach((p, i) => {
-    if (i) crumbs.append(" › ");
-    const el = document.createElement(i === path.length - 1 ? "b" : "span");
-    el.textContent = p;
-    crumbs.append(el);
-  });
-
+  renderCrumbs((screen && screen.navigator_path) || []);
   if (!screen || screen.type !== "navigator" || !Array.isArray(screen.items)) {
-    list.replaceChildren();
-    const playing = /_playback$/.test(ui.player_state || "");
-    msg.textContent = playing
+    navMessage(/_playback$/.test(ui.player_state || "")
       ? "Playing on the TV. Click Back to return to the file list."
-      : `The TV is showing a ${(screen && screen.type) || "different"} screen. Use the remote, or click Back.`;
+      : `The TV is showing a ${(screen && screen.type) || "different"} screen. Use the remote, or click Back.`);
     return;
   }
-
-  const items = screen.items.filter(it => !filter || (it.caption || it.id || "").toLowerCase().includes(filter));
   const total = screen.items_total_count || screen.items.length;
-  const dialogs = (ui.ui_state.dialogs || []).length;
-  msg.textContent = dialogs
-    ? "A menu or dialog is open on the TV — use the remote's arrows and OK."
-    : filter
-      ? `${items.length} of ${screen.items.length} items match`
-      : total > screen.items.length ? `Showing ${screen.items.length} of ${total} items` : `${total} item${total === 1 ? "" : "s"}`;
-
-  list.replaceChildren(...items.map(it => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    const ico = document.createElement("span");
-    ico.className = "ico";
-    ico.textContent = iconFor(it);
-    ico.setAttribute("aria-hidden", "true");
-    const name = document.createElement("span");
-    name.textContent = it.caption || it.id;
-    b.append(ico, name);
-    b.addEventListener("click", () => navAction("ui_action_enter", it.id));
-    b.addEventListener("contextmenu", e => { e.preventDefault(); navAction("ui_action_popup_menu", it.id); });
-    li.append(b);
-    return li;
-  }));
+  renderList(screen.items.map(it => ({
+    label: it.caption || it.id,
+    icon: duneIcon(it),
+    onClick: () => duneNav("ui_action_enter", it.id),
+    onMenu: () => duneNav("ui_action_popup_menu", it.id),
+  })), dialogs ? "A menu or dialog is open on the TV — use the remote's arrows and OK."
+     : total > screen.items.length ? `Showing ${screen.items.length} of ${total} items` : "");
 }
 
-async function refreshNav() {
+async function refreshDune() {
   lastUi = await getUiState();
-  renderNav(lastUi);
+  renderDune(lastUi);
 }
 
-async function navAction(cmd, itemId, extra) {
+async function duneNav(cmd, itemId, extra) {
   const params = { cmd, ...(extra || {}) };
   if (itemId !== undefined) params.item_id = itemId;
   await call(params);
-  setTimeout(refreshNav, 350);
+  setTimeout(refreshDune, 350);
 }
 
-$("navBack").addEventListener("click", () => navAction("ui_action_return"));
-$("navTop").addEventListener("click", () => navAction("ui_action_return", undefined, { count: "-1" }));
-$("navFilter").addEventListener("input", () => renderNav(lastUi));
+// --- Zidoo: browses the player's storage directly ---
+let zStack = []; // [{ name, path, type, kind }]
+
+function zIcon(it) {
+  if (it.kind === "device") return it.type === 1004 || it.type === 1005 ? "🌐" : "💽";
+  if (it.kind === "host") return "🖥️";
+  if (it.isBDMV || it.isBluray) return "💿";
+  return { 0: "📁", 1: "🎵", 2: "🎬", 3: "🖼️" }[it.type] || "📄";
+}
+
+async function zLoad() {
+  renderCrumbs(["Devices", ...zStack.map(s => s.name)]);
+  $("navMsg").textContent = "Loading…";
+  const top = zStack[zStack.length - 1];
+  let items = null;
+  if (!top) {
+    const j = await zCall("ZidooFileControl/getDevices", null, true);
+    if (j && j.status === 200) items = (j.devices || []).map(d => ({ name: d.name, path: d.path, type: d.type, kind: "device" }));
+  } else if (top.kind === "device" && (top.type === 1004 || top.type === 1005)) {
+    const j = await zCall("ZidooFileControl/getHost", { path: top.path, type: String(top.type) }, true);
+    if (j && j.status === 200) {
+      items = (j.hosts || []).map(h => ({ name: String(h.name || h.ip).split("/").pop() || h.ip, path: h.ip, type: h.type, kind: "host" }));
+    }
+  } else {
+    const type = top.kind === "host" ? String(top.type) : "0";
+    const j = await zCall("ZidooFileControl/getFileList", { path: top.path, type }, true);
+    if (j && j.status === 200) {
+      items = (j.filelist || []).map(f => ({
+        name: f.name, path: f.path, type: f.type, isBDMV: f.isBDMV, isBluray: f.isBluray,
+        kind: f.type === 0 && !f.isBDMV ? "folder" : "file",
+      }));
+    }
+  }
+  if (!items) { navMessage("Couldn't load this folder from " + (cfg.name || cfg.ip) + "."); return; }
+  renderList(items.map(it => ({ label: it.name, icon: zIcon(it), onClick: () => zOpen(it) })));
+}
+
+async function zOpen(it) {
+  if (it.kind === "file") {
+    $("navMsg").textContent = "Starting " + it.name + "…";
+    const j = await zCall("ZidooFileControl/openFile", { path: it.path, videoplaymode: "0" });
+    $("navMsg").textContent = j && j.status === 200 ? "Playing on the TV." : "The player couldn't open that file.";
+    setTimeout(() => refreshStatus(true), 1500);
+    return;
+  }
+  zStack.push(it);
+  $("navFilter").value = "";
+  zLoad();
+}
+
+// --- Navigator controls ---
+$("navBack").addEventListener("click", () => {
+  if (isZidoo()) { if (zStack.length) { zStack.pop(); $("navFilter").value = ""; zLoad(); } }
+  else duneNav("ui_action_return");
+});
+$("navTop").addEventListener("click", () => {
+  if (isZidoo()) { zStack = []; $("navFilter").value = ""; zLoad(); }
+  else duneNav("ui_action_return", undefined, { count: "-1" });
+});
+$("navFilter").addEventListener("input", () => renderList(navItems));
 
 function showTab(which) {
   const nav = which === "nav";
@@ -397,16 +660,22 @@ function showTab(which) {
     $(id).setAttribute("aria-selected", String(on));
   }
   clearInterval(navTimer);
-  if (nav) { lastKey = ""; refreshNav(); navTimer = setInterval(refreshNav, 1500); }
+  if (nav) {
+    if (isZidoo()) zLoad();
+    else { lastKey = ""; refreshDune(); navTimer = setInterval(refreshDune, 1500); }
+  }
   chrome.storage.local.set({ tab: which });
 }
 $("tabRemote").addEventListener("click", () => showTab("remote"));
 $("tabNav").addEventListener("click", () => showTab("nav"));
 
-// Keep status and now-playing fresh while open.
-setInterval(() => { if (cfg.ip && $("nav").classList.contains("hidden")) call({ cmd: "status" }, true); }, 3000);
+// Keep status and now-playing fresh while open (the Dune navigator refreshes its own).
+setInterval(() => {
+  if (!cfg.ip) return;
+  if (isZidoo() || $("nav").classList.contains("hidden")) refreshStatus(true);
+}, 3000);
 
-// Keyboard shortcuts
+// ---------- Keyboard shortcuts ----------
 const KEYMAP = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
   Enter: "ENTER", Backspace: "RETURN", Escape: "RETURN", " ": "PLAY",
@@ -417,7 +686,7 @@ for (let n = 0; n <= 9; n++) KEYMAP[String(n)] = "N" + n;
 
 document.addEventListener("keydown", e => {
   if (e.target.matches("input, select")) return;
-  if (!$("nav").classList.contains("hidden") && e.key === "Backspace") { e.preventDefault(); navAction("ui_action_return"); return; }
+  if (!$("nav").classList.contains("hidden") && e.key === "Backspace") { e.preventDefault(); $("navBack").click(); return; }
   const k = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
   if (!k) return;
   e.preventDefault();
@@ -425,7 +694,7 @@ document.addEventListener("keydown", e => {
   flash(document.querySelector(`button[data-k="${k}"]`));
 });
 
-// Init
+// ---------- Init ----------
 (async () => {
   document.querySelectorAll("button[data-k]").forEach(b => {
     const label = LABELS[b.dataset.k];
@@ -446,6 +715,8 @@ document.addEventListener("keydown", e => {
     saved.currentId = "p1";
     await chrome.storage.local.remove(["ip", "port"]);
   }
+  // Players saved before Zidoo support are Dunes.
+  players.forEach(p => { if (!p.type) p.type = "dune"; });
   selectPlayer(playerById(saved.currentId) ? saved.currentId : players[0]?.id || null);
   await persist();
   renderPlayers();

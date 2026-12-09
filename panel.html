@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Dune HD Remote</title>
+<title>Home Theater Remote</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body class="panel">
@@ -19,20 +19,26 @@
 
   <section id="settings" class="hidden">
     <div id="formTitle" class="form-title">Player</div>
-    <label>Name <input id="name" placeholder="Living room"></label>
-    <label>IP address <input id="ip" placeholder="192.168.1.50"></label>
-    <label>Port
-      <select id="port">
-        <option value="80">80 (most models)</option>
-        <option value="11080">11080 (Google-certified / ATV models)</option>
+    <label>Player type
+      <select id="ptype">
+        <option value="dune">Dune HD</option>
+        <option value="zidoo">Zidoo</option>
       </select>
     </label>
+    <label>Name <input id="name" placeholder="Living room"></label>
+    <label>IP address <input id="ip" placeholder="192.168.1.50"></label>
+    <label>Port <select id="port"></select></label>
     <button id="save" class="wide">Save &amp; test</button>
     <div class="links">
       <button id="addNew" class="link">+ Add another player</button>
       <button id="remove" class="link danger">Remove</button>
     </div>
-    <p class="hint">Find the IP on the Dune under Setup → Network (or in your router's device list). Chrome asks once for each player's address.</p>
+    <div class="scan">
+      <button id="scan" class="link">🔍 Find players on my network</button>
+      <div id="scanMsg" class="hint" role="status" aria-live="polite"></div>
+      <ul id="scanList" class="nav-list"></ul>
+    </div>
+    <p class="hint">The IP is in the player's network settings, or your router's device list. Chrome asks once for each player's address.</p>
   </section>
 
   <div id="np" class="np hidden">
@@ -55,7 +61,7 @@
     <div id="crumbs" class="crumbs"></div>
     <div id="navMsg" class="hint" role="status" aria-live="polite"></div>
     <ul id="navList" class="nav-list"></ul>
-    <p class="hint">Click to open or play · right-click for the item's menu on the TV</p>
+    <p id="navMenuHint" class="hint">Click to open or play · right-click for the item's menu on the TV</p>
   </section>
 
   <main id="remote">

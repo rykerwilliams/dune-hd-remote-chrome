@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 2026-12-09
+- Renamed to **Home Theater Remote**.
+- Zidoo support: remote keys, now playing with seeking, and a Navigator that browses drives and network shares and plays files.
+- "Find players on my network" scan.
+- Buttons a player type doesn't support are greyed out.
+
 ## 1.3.1 — 2026-12-09
 - Only home-network addresses (private IPs and local names) can be added or contacted.
 

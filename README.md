@@ -1,11 +1,13 @@
-# Dune HD Remote for Chrome
+# Home Theater Remote for Chrome
 
 [![Latest release](https://img.shields.io/github/v/release/rykerwilliams/dune-hd-remote-chrome?label=download&color=ff9900)](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-4285F4?logo=googlechrome&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 ![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)
 
-A full on-screen remote control for **Dune HD media players**, as a Chrome extension. It talks directly to the player over your home network using Dune's built-in IP Control API — no app, account, or cloud service in between.
+A full on-screen remote control for **Dune HD** and **Zidoo** media players, as a Chrome extension. It talks directly to your players over your home network using their built-in network control — no app, account, or cloud service in between.
+
+*Unofficial — not affiliated with or endorsed by Dune HD or Zidoo.*
 
 Use it as a popup, keep it open in Chrome's **side panel** while you browse, or open it in its own tab and drive the player from your keyboard.
 
@@ -21,9 +23,11 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 - Playback: play/pause, stop, rewind, fast forward, previous/next, slow
 - Volume, page up/down, audio track, subtitles, zoom, setup
 - Number pad, Clear, Search, Mode, Movies/Music/TV, Recent, Favorites, discrete Power On and Standby
-- **Navigator** — a live copy of the player's file browser: breadcrumbs, Back/Top, a filter box; click to open a folder or play a file, right-click for the item's menu on the TV
+- **Navigator** — browse and play from Chrome. On a Dune it's a live copy of the TV's file browser (right-click for the item's menu); on a Zidoo it browses the player's drives and network shares directly
 - **Now Playing** — title, progress and a slider to jump anywhere in the video
-- **Multiple players** — name each Dune ("Living room", "Basement") and switch from a dropdown
+- **Dune HD and Zidoo** — mix both in one remote; buttons a player doesn't have are greyed out
+- **Multiple players** — name each one ("Living room", "Theater") and switch from a dropdown
+- **Find players** — scans your network for Zidoo and Dune players and fills in the form
 - Live player status (Menu, Playing file, Standby, and so on)
 - Keyboard shortcuts in side panel/tab mode:
 
@@ -43,9 +47,9 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Pin the extension (puzzle-piece icon → pin).
-5. Click the icon, give the player a name, enter its IP address (Dune: **Setup → Network**, or check your router), and click **Save & test**. Allow access when Chrome asks. To add more players, open settings (⚙) and click **+ Add another player**. Chrome asks once for each player's address.
+5. Click the icon, pick the player type (Dune HD or Zidoo), give it a name, enter its IP address — or click **🔍 Find players on my network** (Dune: **Setup → Network**, or check your router), and click **Save & test**. Allow access when Chrome asks. To add more players, open settings (⚙) and click **+ Add another player**. Chrome asks once for each player's address.
 
-**Port:** leave it at **80** for most models. Google-certified Android TV models (such as Homatics Box R 4K Plus and BOXY) use **11080**, and IP Control only works there while the Dune HD Media Center app is running.
+**Port:** Zidoo uses **9529**. For Dune, leave it at **80** for most models. Google-certified Android TV models (such as Homatics Box R 4K Plus and BOXY) use **11080**, and IP Control only works there while the Dune HD Media Center app is running.
 
 Your computer must be on the same network as the player.
 
@@ -65,16 +69,19 @@ Each button sends an HTTP request like:
 http://<player-ip>/cgi-bin/do?cmd=ir_code&ir_code=E718BF00
 ```
 
-`ir_code` is the remote's NEC IR code with its bytes reversed (RIGHT is `00 BF 18 E7` on the remote → `E718BF00`). See Dune's docs:
+`ir_code` is the remote's NEC IR code with its bytes reversed (RIGHT is `00 BF 18 E7` on the remote → `E718BF00`). See the manufacturers' docs:
 
 - [IP Control overview](https://dune-hd.com/support/ip_control)
-- [Remote IR codes](https://dune-hd.com/support/ir)
+- [Dune remote IR codes](https://dune-hd.com/support/ir)
+- [Zidoo developer API](https://www.zidoo.tv/Support/developer.html)
 
 ## Compatibility
 
 The remote works with Dune HD models that support IP Control (all models since 2009 on recent firmware). Some buttons only do something on certain models or remotes.
 
 The Navigator needs IP Control protocol 5 or newer (firmware from 2019 onward). Tested on a SmartBox 4K Plus II (protocol 6).
+
+**Zidoo:** uses Zidoo's HTTP control API on port 9529 (Z9X, Z9X Pro, UHD series and similar). Zidoo support is new — reports welcome.
 
 ## Troubleshooting
 
@@ -90,9 +97,9 @@ Found a bug or have a model that behaves differently? [Open an issue](https://gi
 - [x] Navigator view
 - [x] Now Playing with seeking
 - [ ] Audio and subtitle track pickers
-- [ ] Zidoo players
+- [x] Zidoo players
 - [ ] Auto-discover players on the network
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Not affiliated with Dune HD.
+MIT — see [LICENSE](LICENSE). Not affiliated with Dune HD or Zidoo.

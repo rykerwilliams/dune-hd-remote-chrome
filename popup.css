@@ -63,3 +63,7 @@ body.panel .nav-list, body.tab .nav-list { max-height: none; }
 .np-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
 .np input[type=range] { width: 100%; padding: 0; accent-color: #ff9900; }
 .np-times { display: flex; justify-content: space-between; font-size: 11px; color: #9aa3ad; font-variant-numeric: tabular-nums; }
+button:disabled, button:disabled:hover { opacity: .3; cursor: default; background: #232a35; transform: none; }
+.nav-list button:disabled { background: none; }
+.scan { border-top: 1px solid #2f3846; padding-top: 8px; }
+.scan .nav-list { margin-top: 6px; max-height: 180px; }

@@ -18,11 +18,11 @@ jobs:
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "manifest.json version $v does not match tag $GITHUB_REF_NAME"; exit 1; }
       - name: Build extension ZIP
         run: |
-          mkdir -p dist/dune-hd-remote
-          cp -r manifest.json popup.html panel.html popup.css popup.js icons LICENSE dist/dune-hd-remote/
-          cd dist && zip -r "../dune-hd-remote-${GITHUB_REF_NAME}.zip" dune-hd-remote
+          mkdir -p dist/home-theater-remote
+          cp -r manifest.json popup.html panel.html popup.css popup.js icons LICENSE dist/home-theater-remote/
+          cd dist && zip -r "../home-theater-remote-${GITHUB_REF_NAME}.zip" home-theater-remote
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: dune-hd-remote-*.zip
+          files: home-theater-remote-*.zip
           generate_release_notes: true

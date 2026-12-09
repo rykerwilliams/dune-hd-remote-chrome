@@ -1,12 +1,12 @@
 name: Bug report
-description: Something doesn't work with your Dune HD player
+description: Something doesn't work with your Dune HD or Zidoo player
 labels: [bug]
 body:
   - type: input
     id: model
     attributes:
-      label: Dune HD model
-      placeholder: e.g. Dune HD Pro Vision 4K Solo
+      label: Player model
+      placeholder: e.g. Dune HD SmartBox 4K Plus II, Zidoo Z9X Pro
     validations:
       required: true
   - type: input
@@ -18,7 +18,7 @@ body:
     id: port
     attributes:
       label: Port
-      options: ["80", "11080"]
+      options: ["80", "11080", "9529"]
   - type: textarea
     id: what
     attributes:
