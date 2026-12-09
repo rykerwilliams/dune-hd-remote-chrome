@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-09
+- Multiple players: add, name, edit and remove players, and switch between them from a dropdown.
+- Removing a player also removes Chrome's access to its address.
+- Your existing player carries over automatically.
+
 ## 1.1.0 — 2026-12-09
 - Open the remote in Chrome's side panel so it stays open while you browse.
 - Asks permission for your player's address only, instead of all websites.

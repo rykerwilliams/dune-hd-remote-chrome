@@ -15,8 +15,12 @@
     </div>
   </header>
 
+  <select id="player" class="player-select hidden" aria-label="Choose player"></select>
+
   <section id="settings" class="hidden">
-    <label>Player IP address <input id="ip" placeholder="192.168.1.50"></label>
+    <div id="formTitle" class="form-title">Player</div>
+    <label>Name <input id="name" placeholder="Living room"></label>
+    <label>IP address <input id="ip" placeholder="192.168.1.50"></label>
     <label>Port
       <select id="port">
         <option value="80">80 (most models)</option>
@@ -24,7 +28,11 @@
       </select>
     </label>
     <button id="save" class="wide">Save &amp; test</button>
-    <p class="hint">Find the IP on the Dune under Setup → Network (or in your router's device list).</p>
+    <div class="links">
+      <button id="addNew" class="link">+ Add another player</button>
+      <button id="remove" class="link danger">Remove</button>
+    </div>
+    <p class="hint">Find the IP on the Dune under Setup → Network (or in your router's device list). Chrome asks once for each player's address.</p>
   </section>
 
   <main id="remote">

@@ -24,6 +24,10 @@ const hex = n => n.toString(16).toUpperCase().padStart(2, "0");
 const irCode = d => hex(0xFF - d) + hex(d) + "BF00";
 
 const $ = id => document.getElementById(id);
+// Players: [{ id, name, ip, port }]. cfg is the currently selected player.
+let players = [];
+let currentId = null;
+let editingId = null; // player shown in the settings form; null = adding a new one
 let cfg = { ip: "", port: "80" };
 
 function cleanIp(v) {
@@ -57,7 +61,7 @@ const STATE_LABELS = {
 };
 
 async function call(params, quiet) {
-  if (!cfg.ip) { showSettings(true); setStatus("bad", "Set the player IP"); return null; }
+  if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("bad", "Add your player"); return null; }
   const url = base() + "?" + new URLSearchParams(params).toString();
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 4000);
@@ -68,11 +72,12 @@ async function call(params, quiet) {
     if (r.command_status && r.command_status !== "ok") {
       setStatus("bad", r.error_description || r.command_status);
     } else {
-      setStatus("ok", STATE_LABELS[r.player_state] || r.player_state || "Connected");
+      const label = STATE_LABELS[r.player_state] || r.player_state || "Connected";
+      setStatus("ok", players.length > 1 ? `${cfg.name}: ${label}` : label);
     }
     return r;
   } catch (e) {
-    setStatus("bad", "Can't reach " + cfg.ip);
+    setStatus("bad", "Can't reach " + (cfg.name || cfg.ip));
     return null;
   } finally {
     clearTimeout(t);
@@ -95,19 +100,71 @@ document.querySelectorAll("button[data-k]").forEach(b =>
 document.querySelectorAll("button[data-cmd]").forEach(b =>
   b.addEventListener("click", () => call({ cmd: b.dataset.cmd })));
 
-$("gear").addEventListener("click", () => showSettings($("settings").classList.contains("hidden")));
+$("gear").addEventListener("click", () => {
+  const show = $("settings").classList.contains("hidden");
+  if (show) loadForm(currentId);
+  showSettings(show);
+});
 $("openTab").addEventListener("click", () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?tab=1") });
   window.close();
 });
+const playerById = id => players.find(p => p.id === id);
+const persist = () => chrome.storage.local.set({ players, currentId });
+
+function selectPlayer(id) {
+  currentId = id;
+  cfg = playerById(id) || { ip: "", port: "80" };
+}
+
+function renderPlayers() {
+  const sel = $("player");
+  sel.replaceChildren(...players.map(p => {
+    const o = document.createElement("option");
+    o.value = p.id;
+    o.textContent = `${p.name} (${p.ip})`;
+    return o;
+  }));
+  sel.value = currentId || "";
+  sel.classList.toggle("hidden", players.length < 2);
+}
+
+function loadForm(id) {
+  editingId = id;
+  const p = playerById(id);
+  $("formTitle").textContent = p ? `Edit ${p.name}` : "Add a player";
+  $("name").value = p ? p.name : "";
+  $("ip").value = p ? p.ip : "";
+  $("port").value = p ? p.port : "80";
+  $("remove").classList.toggle("hidden", !p);
+}
+
+async function checkCurrent() {
+  if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("", "Add your player"); return; }
+  let ok = false;
+  try { ok = await chrome.permissions.contains({ origins: [originPattern(cfg.ip)] }); } catch (_) {}
+  if (!ok) {
+    showSettings(true); loadForm(currentId);
+    setStatus("bad", "Click Save to allow access to " + cfg.name);
+    return;
+  }
+  call({ cmd: "status" }, true);
+}
+
 $("save").addEventListener("click", async () => {
   const ip = cleanIp($("ip").value);
   if (!ip) { setStatus("bad", "Enter an IP address"); return; }
-  cfg.ip = ip;
-  cfg.port = $("port").value;
+  const port = $("port").value;
+  const name = $("name").value.trim() || `Dune ${players.length + (editingId ? 0 : 1)}`;
+  let p = playerById(editingId);
+  if (p) Object.assign(p, { name, ip, port });
+  else { p = { id: Date.now().toString(36), name, ip, port }; players.push(p); }
+  selectPlayer(p.id);
+  loadForm(p.id);
+  renderPlayers();
   // Save first without awaiting: the permission prompt can close the popup, and
   // request() must run in the same click turn (no await before it).
-  chrome.storage.local.set({ ip: cfg.ip, port: cfg.port });
+  persist();
   let granted = false;
   try {
     granted = await chrome.permissions.request({ origins: [originPattern(ip)] });
@@ -118,6 +175,32 @@ $("save").addEventListener("click", async () => {
   if (!granted) { setStatus("bad", "Access to the player was not allowed"); return; }
   const r = await call({ cmd: "status" });
   if (r) showSettings(false);
+});
+
+$("addNew").addEventListener("click", () => loadForm(null));
+
+$("remove").addEventListener("click", async () => {
+  const p = playerById(editingId);
+  if (!p) return;
+  players = players.filter(x => x.id !== p.id);
+  // Drop Chrome's access to that address unless another saved player uses it.
+  if (!players.some(x => x.ip === p.ip)) {
+    try { await chrome.permissions.remove({ origins: [originPattern(p.ip)] }); } catch (_) {}
+  }
+  selectPlayer(players[0]?.id || null);
+  await persist();
+  renderPlayers();
+  loadForm(currentId);
+  if (currentId) { showSettings(false); checkCurrent(); }
+  else { loadForm(null); setStatus("", "Add your player"); }
+});
+
+$("player").addEventListener("change", async e => {
+  selectPlayer(e.target.value);
+  await persist();
+  loadForm(currentId);
+  setStatus("busy", "Connecting to " + cfg.name + "…");
+  checkCurrent();
 });
 
 let windowId = null;
@@ -161,13 +244,17 @@ document.addEventListener("keydown", e => {
     $("openPanel").classList.add("hidden");
   }
   try { windowId = (await chrome.windows.getCurrent()).id; } catch (_) {}
-  const saved = await chrome.storage.local.get(["ip", "port"]);
-  cfg.ip = saved.ip || "";
-  cfg.port = saved.port || "80";
-  $("ip").value = cfg.ip;
-  $("port").value = cfg.port;
-  if (!cfg.ip) { showSettings(true); setStatus("", "Enter your player's IP"); return; }
-  const ok = await chrome.permissions.contains({ origins: [originPattern(cfg.ip)] });
-  if (!ok) { showSettings(true); setStatus("bad", "Click Save to allow access to the player"); return; }
-  call({ cmd: "status" }, true);
+  const saved = await chrome.storage.local.get(["players", "currentId", "ip", "port"]);
+  players = Array.isArray(saved.players) ? saved.players : [];
+  // Migrate the single-player setting from v1.1.
+  if (!players.length && saved.ip) {
+    players = [{ id: "p1", name: "Dune", ip: saved.ip, port: saved.port || "80" }];
+    saved.currentId = "p1";
+    await chrome.storage.local.remove(["ip", "port"]);
+  }
+  selectPlayer(playerById(saved.currentId) ? saved.currentId : players[0]?.id || null);
+  await persist();
+  renderPlayers();
+  loadForm(currentId);
+  checkCurrent();
 })();

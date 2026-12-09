@@ -21,6 +21,7 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 - Playback: play/pause, stop, rewind, fast forward, previous/next, slow
 - Volume, page up/down, audio track, subtitles, zoom, setup
 - Number pad, Clear, Search, Mode, Movies/Music/TV, Recent, Favorites, discrete Power On and Standby
+- **Multiple players** — name each Dune ("Living room", "Basement") and switch from a dropdown
 - Live player status (Menu, Playing file, Standby, and so on)
 - Keyboard shortcuts in side panel/tab mode:
 
@@ -40,7 +41,7 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Pin the extension (puzzle-piece icon → pin).
-5. Click the icon, enter your player's IP address (Dune: **Setup → Network**, or check your router), and click **Save & test**. Allow access when Chrome asks.
+5. Click the icon, give the player a name, enter its IP address (Dune: **Setup → Network**, or check your router), and click **Save & test**. Allow access when Chrome asks. To add more players, open settings (⚙) and click **+ Add another player**. Chrome asks once for each player's address.
 
 **Port:** leave it at **80** for most models. Google-certified Android TV models (such as Homatics Box R 4K Plus and BOXY) use **11080**, and IP Control only works there while the Dune HD Media Center app is running.
 
@@ -48,9 +49,9 @@ Your computer must be on the same network as the player.
 
 ## Privacy
 
-The extension only sends commands to the IP address you enter. It stores that address and port locally in Chrome. Nothing else is collected or sent anywhere.
+The extension only sends commands to the players you add. It stores their names, addresses and ports locally in Chrome. Nothing else is collected or sent anywhere.
 
-Chrome asks for permission to reach just your player's address, not every website.
+Chrome asks for permission to reach just your players' addresses, not every website. Removing a player also removes that access.
 
 ## How it works
 
