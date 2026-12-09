@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0 — 2026-12-09
+- Zidoo: the Navigator opens at the folder of the file that's playing, with that file marked. Clicking the Now Playing title jumps there too.
+
 ## 1.4.4 — 2026-12-09
 - Zidoo: fixed folders with spaces in their names opening empty, and playback starting then dropping back to the main screen for files with spaces in their names. The Zidoo writes spaces in paths as "+", which was being sent back as a literal plus sign; paths now go back exactly as the Zidoo wrote them.
 - Zidoo: names with accented or special characters (e.g. "¡Three Amigos!", "WALL·E") are no longer garbled.

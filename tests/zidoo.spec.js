@@ -151,3 +151,60 @@ test("a device that isn't a Zidoo is reported, not shown as connected", async ({
   await openPopup(page, setup({ players: [PLAYERS.zidoo], devices: { "10.0.69.217:9529": { kind: "web" } } }));
   await expect(page.locator("#state")).toContainText("didn't answer like a Zidoo player");
 });
+
+test.describe("Navigator follows what's playing", () => {
+  const MOVIES = `${NFS_KIDS}/movies`;
+  const COCO = `${MOVIES}/Coco [2017]`;
+  const cocoFolder = {
+    status: 200,
+    filelist: [
+      { name: "Coco (2017) - Extras.mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FCoco+%5B2017%5D%2FCoco+%282017%29+-+Extras.mkv" },
+      { name: "Coco (2017).mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FCoco+%5B2017%5D%2FCoco+%282017%29.mkv" },
+    ],
+  };
+  const playingCoco = path => ({ status: 1, title: "Coco", path, duration: 6300000, currentPosition: 600000 });
+  const files = { [`${NFS_KIDS}|0`]: DATA.zidooNfsKids, [`${MOVIES}|0`]: DATA.zidooNfsMovies, [`${COCO}|0`]: cocoFolder };
+
+  for (const [label, path] of [
+    ["a plain path", `${COCO}/Coco (2017).mkv`],
+    ["an encoded path", "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FCoco+%5B2017%5D%2FCoco+%282017%29.mkv"],
+  ]) {
+    test(`opens at the playing file's folder (${label})`, async ({ page }) => {
+      await openPopup(page, zidooOnly({ playing: playingCoco(path), files }));
+      await expect(page.locator("#state")).toHaveText("Playing");
+      await page.click("#tabNav");
+      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids › movies › Coco [2017]");
+      await expect(items(page)).toHaveText(["🎬Coco (2017) - Extras.mkv", "▶️Coco (2017).mkv"]);
+      await expect(page.locator("#navList button.playing")).toHaveText("▶️Coco (2017).mkv");
+      // Back walks up the real folders.
+      await page.click("#navBack");
+      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids › movies");
+      await page.click("#navBack");
+      await page.click("#navBack");
+      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33");
+      await expect(items(page)).toHaveText(["📁kids"]);
+    });
+  }
+
+  test("clicking the Now Playing title shows its folder", async ({ page }) => {
+    await openPopup(page, zidooOnly({ playing: playingCoco(`${COCO}/Coco (2017).mkv`), files }));
+    await expect(page.locator("#npTitle")).toHaveClass(/link/);
+    await page.click("#npTitle");
+    await expect(page.locator("#nav")).toBeVisible();
+    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids › movies › Coco [2017]");
+  });
+
+  test("with nothing playing it opens where it was", async ({ page }) => {
+    await openPopup(page, zidooOnly());
+    await page.click("#tabNav");
+    await expect(page.locator("#crumbs")).toHaveText("Devices");
+  });
+
+  test("a file outside any known storage leaves the Navigator at the top", async ({ page }) => {
+    await openPopup(page, zidooOnly({ playing: playingCoco("http://example.local/stream.mkv") }));
+    await page.click("#tabNav");
+    await expect(page.locator("#crumbs")).toHaveText("Devices");
+    await expect(page.locator("#npTitle")).not.toHaveClass(/link/);
+  });
+});
+

@@ -210,11 +210,15 @@ function sendCmd(cmd) {
   return call({ cmd });
 }
 
+// Path of the file the Zidoo is playing (plain form), so the Navigator can open its folder.
+let zPlaying = null;
+
 async function refreshStatus(quiet) {
   if (!isZidoo()) return call({ cmd: "status" }, quiet);
   const j = await zCall("ZidooVideoPlay/getPlayStatus", null, true);
   if (!j) return null;
   const v = j.status === 200 && j.video;
+  zPlaying = v && v.path ? zPlainPath(v.path) : null;
   if (v && v.path) {
     setOk(v.status === 1 ? "Playing" : v.status === 2 ? "Paused" : "Stopped");
     showNowPlaying({
@@ -490,7 +494,9 @@ function showNowPlaying({ playing, title, pos, dur }) {
   $("np").classList.toggle("hidden", !playing);
   if (!playing) return;
   $("npTitle").textContent = title || "Playing";
-  $("npTitle").title = title || "";
+  const canJump = isZidoo() && !!zPlaying && zPlaying.startsWith("/");
+  $("npTitle").title = canJump ? `${title} — click to show its folder` : title || "";
+  $("npTitle").classList.toggle("link", canJump);
   $("npSeek").max = String(Math.floor(dur) || 1);
   $("npSeek").disabled = !dur;
   $("npDur").textContent = fmtTime(dur);
@@ -510,6 +516,12 @@ function updateNowPlaying(r) {
     dur: +r.playback_duration || 0,
   });
 }
+
+$("npTitle").addEventListener("click", () => {
+  if (!isZidoo() || !zPlaying) return;
+  if ($("nav").classList.contains("hidden")) showTab("nav");
+  else { navGen++; zShowPlaying(); }
+});
 
 $("npSeek").addEventListener("input", e => { seeking = true; $("npPos").textContent = fmtTime(e.target.value); });
 $("npSeek").addEventListener("change", async e => {
@@ -534,6 +546,7 @@ function resetNav() {
   navGen++;
   lastKey = "";
   zStack = [];
+  zPlaying = null;
   zBusy = false;
   $("navFilter").value = "";
   renderCrumbs([]);
@@ -569,6 +582,11 @@ function renderList(items, msgOverride) {
     const name = document.createElement("span");
     name.textContent = it.label;
     b.append(ico, name);
+    if (it.playing) {
+      b.classList.add("playing");
+      b.setAttribute("aria-current", "true");
+      name.title = "Now playing";
+    }
     b.addEventListener("click", it.onClick);
     if (it.onMenu) b.addEventListener("contextmenu", e => { e.preventDefault(); it.onMenu(); });
     li.append(b);
@@ -736,7 +754,12 @@ async function zLoadInner(gen) {
   }
   if (!items) { navMessage("Couldn't load this folder" + zErr(j) + ". Click Back to try another."); return; }
   if (!items.length) { renderList([], "This folder is empty — or the player couldn't read it. Click Back to go up."); return; }
-  renderList(items.map(it => ({ label: it.name, icon: zIcon(it), onClick: () => zOpen(it) })));
+  renderList(items.map(it => {
+    const playing = !!zPlaying && it.kind === "file" && zPlainPath(it.path) === zPlaying;
+    return { label: it.name, icon: playing ? "▶️" : zIcon(it), playing, onClick: () => zOpen(it) };
+  }));
+  const current = $("navList").querySelector("button.playing");
+  if (current) current.scrollIntoView({ block: "center" });
 }
 
 async function zOpen(it) {
@@ -750,6 +773,46 @@ async function zOpen(it) {
   }
   zStack.push(it);
   $("navFilter").value = "";
+  zLoad();
+}
+
+// Rebuild the Navigator path (device › server › share › folders) for a file on the Zidoo,
+// e.g. "/mnt/nfs/10.0.69.33#kids/movies/Coco [2017]/Coco.mkv". Network storage is mounted as
+// "<device path>/<server>#<share>/...". Returns null if the file isn't under a known device.
+async function zStackFor(filePath) {
+  if (!filePath || !filePath.startsWith("/")) return null;
+  const j = await zCall("ZidooFileControl/getDevices", null, true);
+  const devices = (j && j.status === 200 && j.devices) || [];
+  const under = d => d.path && filePath.startsWith(d.path.replace(/\/+$/, "") + "/");
+  const dev = devices.filter(under).sort((a, b) => b.path.length - a.path.length)[0];
+  if (!dev) return null;
+  const root = dev.path.replace(/\/+$/, "");
+  const parts = filePath.slice(root.length).split("/").filter(Boolean);
+  parts.pop(); // the file itself
+  const net = isNetType(dev.type) ? dev.type : 0;
+  const stack = [{ name: dev.name, path: dev.path, type: dev.type, kind: "device", netType: net }];
+  let cur = root;
+  if (net && parts.length) {
+    const first = parts.shift();
+    const hash = first.indexOf("#");
+    const server = hash >= 0 ? first.slice(0, hash) : first;
+    stack.push({ name: server, path: server, type: dev.type, kind: "host", netType: net });
+    cur = `${root}/${first}`;
+    if (hash >= 0) stack.push({ name: first.slice(hash + 1), path: cur, type: 0, kind: "folder", netType: net });
+  }
+  for (const p of parts) {
+    cur += "/" + p;
+    stack.push({ name: p, path: cur, type: 0, kind: "folder", netType: net });
+  }
+  return stack;
+}
+
+// Open the Navigator at the playing file's folder (Zidoo). Falls back to wherever it was.
+async function zShowPlaying() {
+  const gen = navGen;
+  const stack = await zStackFor(zPlaying);
+  if (gen !== navGen || !isZidoo()) return;
+  if (stack) { zStack = stack; $("navFilter").value = ""; }
   zLoad();
 }
 
@@ -776,7 +839,7 @@ function showTab(which) {
   clearInterval(navTimer);
   navGen++;
   if (nav) {
-    if (isZidoo()) zLoad();
+    if (isZidoo()) { if (zPlaying) zShowPlaying(); else zLoad(); }
     else { lastKey = ""; refreshDune(); navTimer = setInterval(refreshDune, 1500); }
   }
   chrome.storage.local.set({ tab: which });

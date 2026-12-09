@@ -1,6 +1,6 @@
 {
   "name": "home-theater-remote",
-  "version": "1.4.4",
+  "version": "1.5.0",
   "private": true,
   "description": "Chrome extension: on-screen remote for Dune HD and Zidoo media players. This package.json is for development (lint and tests) only; it is not part of the extension.",
   "type": "module",

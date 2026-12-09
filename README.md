@@ -25,7 +25,7 @@ Use it as a popup, keep it open in Chrome's **side panel** or Firefox's **sideba
 - Playback: play/pause, stop, rewind, fast forward, previous/next, slow
 - Volume, page up/down, audio track, subtitles, zoom, setup
 - Number pad, Clear, Search, Mode, Movies/Music/TV, Recent, Favorites, discrete Power On and Standby
-- **Navigator** — browse and play from Chrome. On a Dune it's a live copy of the TV's file browser (right-click for the item's menu); on a Zidoo it browses the player's drives and network shares directly
+- **Navigator** — browse and play from Chrome. On a Dune it's a live copy of the TV's file browser (right-click for the item's menu); on a Zidoo it browses the player's drives and network shares directly, and opens at the folder of whatever is playing
 - **Now Playing** — title, progress and a slider to jump anywhere in the video
 - **Dune HD and Zidoo** — mix both in one remote; buttons a player doesn't have are greyed out
 - **Multiple players** — name each one ("Living room", "Theater") and switch from a dropdown
