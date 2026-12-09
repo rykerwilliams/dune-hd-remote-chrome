@@ -56,6 +56,10 @@
     window.browser = { sidebarAction: { async open() { t.panelOpened = "firefox"; } } };
   }
 
+  // The popup closes itself after opening the side panel. Firefox really closes a test
+  // page on window.close(), so record it instead.
+  window.close = () => { t.closed = true; };
+
   const devices = cfg.devices || {};
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const json = obj => new Response(JSON.stringify(obj), { headers: { "content-type": "application/json" } });

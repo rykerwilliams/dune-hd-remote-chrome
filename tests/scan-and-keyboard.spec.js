@@ -96,13 +96,15 @@ test.describe("Side panel", () => {
   test("Chrome opens its side panel", async ({ page }) => {
     await openPopup(page);
     await page.click("#openPanel");
-    expect(await page.evaluate(() => window.__test.panelOpened)).toBe("chrome");
+    await expect.poll(() => page.evaluate(() => window.__test.panelOpened)).toBe("chrome");
+    expect(await page.evaluate(() => window.__test.closed)).toBe(true);
   });
 
   test("Firefox opens its sidebar", async ({ page }) => {
     await openPopup(page, setup({ browser: "firefox" }));
     await page.click("#openPanel");
-    expect(await page.evaluate(() => window.__test.panelOpened)).toBe("firefox");
+    await expect.poll(() => page.evaluate(() => window.__test.panelOpened)).toBe("firefox");
+    expect(await page.evaluate(() => window.__test.closed)).toBe(true);
   });
 
   test("the button is hidden where neither exists", async ({ page }) => {
