@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Dune HD IP Control documentation
+    url: https://dune-hd.com/support/ip_control
+    about: Official docs for the API this extension uses.

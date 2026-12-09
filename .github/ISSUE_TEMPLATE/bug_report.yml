@@ -1,0 +1,33 @@
+name: Bug report
+description: Something doesn't work with your Dune HD player
+labels: [bug]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Dune HD model
+      placeholder: e.g. Dune HD Pro Vision 4K Solo
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: Setup → Information on the player
+  - type: dropdown
+    id: port
+    attributes:
+      label: Port
+      options: ["80", "11080"]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Which button or feature, what you expected, and what the status line said.
+    validations:
+      required: true
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version
+      description: chrome://version

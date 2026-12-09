@@ -1,8 +1,19 @@
 # Dune HD Remote for Chrome
 
+[![Latest release](https://img.shields.io/github/v/release/rykerwilliams/dune-hd-remote-chrome?label=download&color=ff9900)](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest)
+![Manifest V3](https://img.shields.io/badge/manifest-v3-4285F4?logo=googlechrome&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)
+
 A full on-screen remote control for **Dune HD media players**, as a Chrome extension. It talks directly to the player over your home network using Dune's built-in IP Control API — no app, account, or cloud service in between.
 
 Use it as a popup, keep it open in Chrome's **side panel** while you browse, or open it in its own tab and drive the player from your keyboard.
+
+<p align="center">
+  <img src="docs/remote.png" width="280" alt="The remote: power, color keys, arrow pad with OK, playback, volume and menu buttons">
+  &nbsp;&nbsp;
+  <img src="docs/remote-more.png" width="280" alt="The remote with the number pad and extra buttons expanded">
+</p>
 
 ## Features
 
@@ -25,7 +36,7 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 
 ## Install
 
-1. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent.
+1. Download the latest ZIP from [**Releases**](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest) (or **Code → Download ZIP**) and unzip it somewhere permanent — Chrome loads the extension from that folder.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Pin the extension (puzzle-piece icon → pin).
@@ -57,6 +68,21 @@ http://<player-ip>/cgi-bin/do?cmd=ir_code&ir_code=E718BF00
 ## Compatibility
 
 Works with Dune HD models that support IP Control (all models since 2009 on recent firmware). Some buttons only do something on certain models or remotes.
+
+## Troubleshooting
+
+- **Red dot / "Can't reach…"** — check the IP, and that your computer and the Dune are on the same network. If the Dune's IP changes, give it a reserved address in your router.
+- **Nothing happens on an Android TV model** — set the port to 11080 and open the Dune HD Media Center app on the player.
+- **Popup closed when Chrome asked for permission** — open it again and click Save once more.
+- **A button does nothing** — some keys only exist on certain models or remotes.
+
+Found a bug or have a model that behaves differently? [Open an issue](https://github.com/rykerwilliams/dune-hd-remote-chrome/issues/new/choose) with your model and firmware.
+
+## Roadmap
+
+- [ ] Navigator view — browse the player's storage and start playback from Chrome
+- [ ] Now Playing — title, progress bar and seeking
+- [ ] Auto-discover players on the network
 
 ## License
 

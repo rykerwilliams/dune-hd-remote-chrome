@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.1.0 — 2026-12-09
+- Open the remote in Chrome's side panel so it stays open while you browse.
+- Asks permission for your player's address only, instead of all websites.
+- Screen-reader labels and hover names for icon buttons; status changes are announced.
+
+## 1.0.0 — 2026-12-08
+- First release: full remote (navigation, playback, volume, color keys, number pad), live player status, popup and tab modes, keyboard shortcuts, port 80/11080 support.
