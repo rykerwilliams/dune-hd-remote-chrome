@@ -142,11 +142,23 @@ async function call(params, quiet) {
 }
 
 // ---------- Zidoo driver ----------
+// Zidoo hands out some paths already URL-encoded (e.g. "%2Fmnt%2Fnfs%2F10.0.69.33%23kids")
+// and others plain. Decode first so every path is sent encoded exactly once.
+function safeDecode(v) {
+  try { return decodeURIComponent(v); } catch (_) { return v; }
+}
+function zQuery(params) {
+  if (!params) return "";
+  return "?" + Object.entries(params)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(k === "path" ? safeDecode(String(v)) : v)}`)
+    .join("&");
+}
+
 async function zCall(path, params, quiet) {
   if (!guard()) return null;
   if (!quiet) setStatus("busy", "Sending…");
   try {
-    const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+    const qs = zQuery(params);
     const res = await fetchWithTimeout(`http://${hostPort()}/${path}${qs}`);
     const j = await res.json();
     if (!quiet) setOk(lastLabel);

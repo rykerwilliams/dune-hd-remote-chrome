@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.2 — 2026-12-09
+- Zidoo: fixed opening NFS shares. The player sends some paths already encoded, and they were being encoded twice.
+
 ## 1.4.1 — 2026-12-09
 - Zidoo: fixed browsing into NFS shares (shares opened empty or were treated as files).
 - Zidoo: Navigator errors now show the player's own message.
