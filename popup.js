@@ -592,37 +592,72 @@ async function duneNav(cmd, itemId, extra) {
 // --- Zidoo: browses the player's storage directly ---
 let zStack = []; // [{ name, path, type, kind }]
 
+// Zidoo type codes: 0 folder, 1 music, 2 video, 3 image, ...; 1000+ are storage
+// (1000 hdd, 1001/1002 usb, 1003 sd card, 1004 nfs, 1005 smb) — shares and hosts
+// inside network storage keep those codes, so anything 1000+ is opened, not played.
+const isNetType = t => t === 1004 || t === 1005;
+const isStorageType = t => +t >= 1000;
+
 function zIcon(it) {
-  if (it.kind === "device") return it.type === 1004 || it.type === 1005 ? "🌐" : "💽";
+  if (it.kind === "device") return isNetType(it.type) ? "🌐" : "💽";
   if (it.kind === "host") return "🖥️";
+  if (isStorageType(it.type)) return "🌐";
   if (it.isBDMV || it.isBluray) return "💿";
   return { 0: "📁", 1: "🎵", 2: "🎬", 3: "🖼️" }[it.type] || "📄";
 }
+
+const zErr = j => (j ? ` (player said: ${j.msg || "status " + j.status})` : " (no reply)");
 
 async function zLoad() {
   renderCrumbs(["Devices", ...zStack.map(s => s.name)]);
   $("navMsg").textContent = "Loading…";
   const top = zStack[zStack.length - 1];
   let items = null;
+  let j = null;
   if (!top) {
-    const j = await zCall("ZidooFileControl/getDevices", null, true);
-    if (j && j.status === 200) items = (j.devices || []).map(d => ({ name: d.name, path: d.path, type: d.type, kind: "device" }));
-  } else if (top.kind === "device" && (top.type === 1004 || top.type === 1005)) {
-    const j = await zCall("ZidooFileControl/getHost", { path: top.path, type: String(top.type) }, true);
+    j = await zCall("ZidooFileControl/getDevices", null, true);
     if (j && j.status === 200) {
-      items = (j.hosts || []).map(h => ({ name: String(h.name || h.ip).split("/").pop() || h.ip, path: h.ip, type: h.type, kind: "host" }));
+      items = (j.devices || []).map(d => ({ name: d.name, path: d.path, type: d.type, kind: "device", netType: isNetType(d.type) ? d.type : 0 }));
+    }
+  } else if (top.kind === "device" && isNetType(top.type)) {
+    // Saved NFS/SMB servers. Some firmware only answers with the SMB code, so retry with it.
+    for (const type of [top.type, 1005]) {
+      j = await zCall("ZidooFileControl/getHost", { path: top.path, type: String(type) }, true);
+      if (j && j.status === 200 && (j.hosts || []).length) break;
+    }
+    if (j && j.status === 200) {
+      items = (j.hosts || []).map(h => ({
+        name: String(h.name || h.ip).split("/").pop() || h.ip,
+        path: h.ip || h.path, type: h.type != null ? h.type : top.type, kind: "host", netType: top.type,
+      }));
     }
   } else {
-    const type = top.kind === "host" ? String(top.type) : "0";
-    const j = await zCall("ZidooFileControl/getFileList", { path: top.path, type }, true);
+    // Network hosts/shares are listed with their storage code; plain folders with 0.
+    // Inside NFS/SMB storage, fall back to the network's code if plain 0 is refused.
+    const types = top.kind === "host" || isStorageType(top.type)
+      ? [top.type, 0]
+      : top.netType ? [0, top.netType] : [0];
+    // An NFS/SMB folder asked for with the wrong code can come back "OK" but empty,
+    // so an empty answer also moves on to the next code.
+    let firstOk = null;
+    for (const type of types) {
+      j = await zCall("ZidooFileControl/getFileList", { path: top.path, type: String(type) }, true);
+      if (j && j.status === 200) {
+        if ((j.filelist || []).length) break;
+        firstOk = firstOk || j;
+      }
+    }
+    if (!(j && j.status === 200 && (j.filelist || []).length) && firstOk) j = firstOk;
     if (j && j.status === 200) {
       items = (j.filelist || []).map(f => ({
         name: f.name, path: f.path, type: f.type, isBDMV: f.isBDMV, isBluray: f.isBluray,
-        kind: f.type === 0 && !f.isBDMV ? "folder" : "file",
+        kind: (f.type === 0 && !f.isBDMV) || isStorageType(f.type) ? "folder" : "file",
+        netType: isNetType(f.type) ? f.type : top.netType,
       }));
     }
   }
-  if (!items) { navMessage("Couldn't load this folder from " + (cfg.name || cfg.ip) + "."); return; }
+  if (!items) { navMessage("Couldn't load this folder" + zErr(j) + ". Click Back to try another."); return; }
+  if (!items.length) { renderList([], "This folder is empty — or the player couldn't read it. Click Back to go up."); return; }
   renderList(items.map(it => ({ label: it.name, icon: zIcon(it), onClick: () => zOpen(it) })));
 }
 
@@ -630,7 +665,7 @@ async function zOpen(it) {
   if (it.kind === "file") {
     $("navMsg").textContent = "Starting " + it.name + "…";
     const j = await zCall("ZidooFileControl/openFile", { path: it.path, videoplaymode: "0" });
-    $("navMsg").textContent = j && j.status === 200 ? "Playing on the TV." : "The player couldn't open that file.";
+    $("navMsg").textContent = j && j.status === 200 ? "Playing on the TV." : "The player couldn't open that file" + zErr(j) + ".";
     setTimeout(() => refreshStatus(true), 1500);
     return;
   }

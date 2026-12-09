@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 — 2026-12-09
+- Zidoo: fixed browsing into NFS shares (shares opened empty or were treated as files).
+- Zidoo: Navigator errors now show the player's own message.
+
 ## 1.4.0 — 2026-12-09
 - Renamed to **Home Theater Remote**.
 - Zidoo support: remote keys, now playing with seeking, and a Navigator that browses drives and network shares and plays files.

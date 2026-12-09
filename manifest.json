@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Home Theater Remote",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "On-screen remote for Dune HD and Zidoo media players on your home network. Browse files, play, seek. Unofficial.",
   "action": {
     "default_popup": "popup.html",
