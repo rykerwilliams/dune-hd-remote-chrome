@@ -52,7 +52,7 @@ This is an independent project and is not affiliated with or endorsed by Dune HD
 SUPPORT
 Found a bug or have a request? Open an issue: https://github.com/rykerwilliams/dune-hd-remote-chrome/issues
 
-Version 1.4.0: Zidoo support, network scan, and a new name.
+Version 1.4.2: Zidoo support (including NFS and SMB browsing), network scan, and a new name.
 ```
 
 **Category**
@@ -159,13 +159,13 @@ https://github.com/rykerwilliams/dune-hd-remote-chrome
 
 ## Package
 
-Upload the ZIP that the release workflow attaches to the GitHub release (`home-theater-remote-vX.Y.Z.zip`). It contains only the files Chrome needs: `manifest.json`, `popup.html`, `panel.html`, `popup.css`, `popup.js`, `icons/` and `LICENSE`.
+Upload the ZIP that the release workflow attaches to the GitHub release (`home-theater-remote-vX.Y.Z.zip`), or build the same thing by zipping just the files below. It contains only the files Chrome needs: `manifest.json`, `popup.html`, `panel.html`, `popup.css`, `popup.js`, `icons/` and `LICENSE`.
 
 ## Version History
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.4.0 | 2026-12-09 | First store submission: Dune HD and Zidoo remote, Navigator, Now Playing, multiple players, network scan | Draft |
+| 1.4.2 | 2026-12-09 | First store submission: Dune HD and Zidoo remote, Navigator, Now Playing, multiple players, network scan | Draft |
 
 ## Review Notes
 
