@@ -27,7 +27,7 @@ jobs:
       - name: Build extension ZIP
         run: node scripts/build-zip.mjs
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/home-theater-remote-*.zip
           generate_release_notes: true
