@@ -1,6 +1,6 @@
 // Zidoo players, using responses captured from a real Z9X Pro where available.
 import {
-  test, expect, openPopup, setup, zidooDevice, items, waitForRequest, PLAYERS, NFS_KIDS, KIDS_FILES,
+  test, expect, openPopup, setup, zidooDevice, items, waitForRequest, PLAYERS, NFS_KIDS, KIDS_FILES, DATA,
 } from "./helpers/popup.js";
 
 const zidooOnly = (deviceOpts, extra = {}) => setup({
@@ -61,6 +61,33 @@ test.describe("Navigator", () => {
     expect(req.params.path).toBe(NFS_KIDS);
     expect(req.url).toContain("path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids");
     expect(req.url).not.toContain("%25");
+  });
+
+  test("opens movie folders whose names have spaces (real listing)", async ({ page }) => {
+    const MOVIES = `${NFS_KIDS}/movies`;
+    const BITXMAS = `${MOVIES}/8-Bit Christmas [2021]`;
+    const p = await openPopup(page, zidooOnly({
+      files: {
+        [`${NFS_KIDS}|0`]: DATA.zidooNfsKids,
+        [`${MOVIES}|0`]: DATA.zidooNfsMovies,
+        [`${BITXMAS}|0`]: { status: 200, filelist: [{ name: "8-Bit Christmas (2021).mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D%2F8-Bit+Christmas+%282021%29.mkv" }] },
+      },
+    }));
+    await page.click("#tabNav");
+    for (const name of ["NFS", "10.0.69.33", "kids", "movies"]) {
+      await items(page).filter({ hasText: new RegExp(`${name}$`, "u") }).locator("button").click();
+      await expect(page.locator("#crumbs")).toContainText(name);
+    }
+    await expect(items(page)).toHaveText([
+      "📁8-Bit Christmas [2021]", "📁A Bug's Life [1998]", "📁Bill & Ted's Excellent Adventure [1989]",
+      "📁WALL·E [2008]", "📁¡Three Amigos! [1986]",
+      "🎬A Chipmunk Christmas Movie [360p].mp4", "🎬The.Mighty.Ducks.1992.1080p.BRRip.DDP.5.1.H.265.-iVy.mkv",
+    ]);
+    await items(page).filter({ hasText: "8-Bit Christmas" }).locator("button").click();
+    await expect(items(page)).toHaveText(["🎬8-Bit Christmas (2021).mkv"]);
+    expect((await p.last("getFileList")).params.path).toBe(BITXMAS);
+    await items(page).first().locator("button").click();
+    expect((await waitForRequest(page, "openFile")).params.path).toBe(`${BITXMAS}/8-Bit Christmas (2021).mkv`);
   });
 
   test("clicking a file plays it", async ({ page }) => {

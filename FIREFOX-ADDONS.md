@@ -128,7 +128,7 @@ Automated tests simulate both kinds of player using responses captured from real
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.4.3 | 2026-12-09 | First AMO submission | Draft |
+| 1.4.4 | 2026-12-09 | First AMO submission | Draft |
 
 ## Review Notes
 

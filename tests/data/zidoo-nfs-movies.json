@@ -1,0 +1,70 @@
+{
+ "status": 200,
+ "isExists": true,
+ "perentPath": "/mnt/nfs/10.0.69.33#kids/movies",
+ "filelist": [
+  {
+   "name": "8-Bit Christmas [2021]",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1764705684000
+  },
+  {
+   "name": "A Bug's Life [1998]",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FA+Bug%27s+Life+%5B1998%5D",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1684103360000
+  },
+  {
+   "name": "Bill & Ted's Excellent Adventure [1989]",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FBill+%26+Ted%27s+Excellent+Adventure+%5B1989%5D",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1758248737000
+  },
+  {
+   "name": "WALLÂ·E [2008]",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FWALL%C2%B7E+%5B2008%5D",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1684104272000
+  },
+  {
+   "name": "Â¡Three Amigos! [1986]",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F%C2%A1Three+Amigos%21+%5B1986%5D",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1755738993000
+  },
+  {
+   "name": "A Chipmunk Christmas Movie [360p].mp4",
+   "type": 2,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FA+Chipmunk+Christmas+Movie+%5B360p%5D.mp4",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 320659389,
+   "modifyDate": 1672880133000
+  },
+  {
+   "name": "The.Mighty.Ducks.1992.1080p.BRRip.DDP.5.1.H.265.-iVy.mkv",
+   "type": 2,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FThe.Mighty.Ducks.1992.1080p.BRRip.DDP.5.1.H.265.-iVy.mkv",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 2277967138,
+   "modifyDate": 1719702704000
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "status": 200,
+ "isExists": true,
+ "perentPath": "/mnt/nfs/10.0.69.33#kids",
+ "filelist": [
+  {
+   "name": "@Recycle",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2F%40Recycle",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1672678902000
+  },
+  {
+   "name": "family",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ffamily",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1754871708000
+  },
+  {
+   "name": "karaoke",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fkaraoke",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1672351544000
+  },
+  {
+   "name": "movies",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1792594232000
+  },
+  {
+   "name": "music",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmusic",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1672351519000
+  },
+  {
+   "name": "tv",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ftv",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1796620901000
+  },
+  {
+   "name": "test",
+   "type": 12,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ftest",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1672847789000
+  },
+  {
+   "name": "test.txt",
+   "type": 4,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ftest.txt",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1672681633000
+  }
+ ]
+}

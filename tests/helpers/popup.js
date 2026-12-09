@@ -14,6 +14,8 @@ export const DATA = {
   duneStatusPlaying: readJson("dune-status-playing.json"),
   zidooDevices: readJson("zidoo-devices.json"),
   zidooNfsShares: readJson("zidoo-nfs-shares.json"),
+  zidooNfsKids: readJson("zidoo-nfs-kids.json"),
+  zidooNfsMovies: readJson("zidoo-nfs-movies.json"),
 };
 
 export const PLAYERS = {

@@ -52,7 +52,7 @@ This is an independent project and is not affiliated with or endorsed by Dune HD
 SUPPORT
 Found a bug or have a request? Open an issue: https://github.com/rykerwilliams/dune-hd-remote-chrome/issues
 
-Version 1.4.3: Zidoo support (including NFS and SMB browsing), network scan, and a new name.
+Version 1.4.4: Zidoo support (including NFS and SMB browsing), network scan, and a new name.
 ```
 
 **Category**
@@ -165,7 +165,7 @@ Upload the **Chrome** ZIP that the release workflow attaches to the GitHub relea
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.4.3 | 2026-12-09 | First store submission: Dune HD and Zidoo remote, Navigator, Now Playing, multiple players, network scan | Draft |
+| 1.4.4 | 2026-12-09 | First store submission: Dune HD and Zidoo remote, Navigator, Now Playing, multiple players, network scan | Draft |
 
 ## Review Notes
 

@@ -37,6 +37,27 @@ test("zQuery sends Zidoo paths encoded exactly once", async ({ page }) => {
   expect(r.percentInName).toBe("?path=%2Fmnt%2F100%25%20Hits");
 });
 
+test("zQuery turns Zidoo's + spaces back into spaces, but keeps a real + in plain paths", async ({ page }) => {
+  const r = await page.evaluate(() => ({
+    // Exactly as the Zidoo listed this folder.
+    plusSpaces: zQuery({ path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D" }),
+    encodedPlus: zQuery({ path: "%2Fmnt%2Fmovies%2FRomeo%2BJuliet.mkv" }),
+    plainPlus: zQuery({ path: "/mnt/movies/Romeo+Juliet.mkv" }),
+  }));
+  expect(r.plusSpaces).toBe("?path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit%20Christmas%20%5B2021%5D");
+  expect(r.encodedPlus).toBe("?path=%2Fmnt%2Fmovies%2FRomeo%2BJuliet.mkv");
+  expect(r.plainPlus).toBe(r.encodedPlus);
+});
+
+test("zName repairs garbled names from the path and leaves good ones alone", async ({ page }) => {
+  expect(await page.evaluate(() => [
+    zName({ name: "Â¡Three Amigos! [1986]", path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F%C2%A1Three+Amigos%21+%5B1986%5D" }),
+    zName({ name: "WALLÂ·E [2008]", path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FWALL%C2%B7E+%5B2008%5D" }),
+    zName({ name: "kids", path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids" }),
+    zName({ name: "Movies", path: "smb://nas/Movies" }),
+  ])).toEqual(["¡Three Amigos! [1986]", "WALL·E [2008]", "kids", "Movies"]);
+});
+
 test("fmtTime formats playback times", async ({ page }) => {
   expect(await page.evaluate(() => [0, 59, 941, 2715, 3661, -5, NaN].map(fmtTime)))
     .toEqual(["0:00", "0:59", "15:41", "45:15", "1:01:01", "0:00", "0:00"]);

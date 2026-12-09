@@ -148,16 +148,30 @@ async function call(params, quiet) {
 }
 
 // ---------- Zidoo driver ----------
-// Zidoo hands out some paths already URL-encoded (e.g. "%2Fmnt%2Fnfs%2F10.0.69.33%23kids")
-// and others plain. Decode first so every path is sent encoded exactly once.
-function safeDecode(v) {
-  try { return decodeURIComponent(v); } catch (_) { return v; }
+// Zidoo hands out some paths form-encoded, the way Java's URLEncoder writes them:
+// "/" as %2F and spaces as "+" ("%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2FMy+Movie"). Others are
+// plain ("/mnt/nfs/", "10.0.69.33"). An encoded path never contains a raw "/", so turn
+// encoded ones back into plain paths first; every path is then sent encoded exactly once.
+function zPlainPath(p) {
+  p = String(p);
+  if (p.includes("/") || !p.includes("%")) return p; // already plain
+  try { return decodeURIComponent(p.replace(/\+/g, " ")); } catch (_) { return p; }
 }
 function zQuery(params) {
   if (!params) return "";
   return "?" + Object.entries(params)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(k === "path" ? safeDecode(String(v)) : v)}`)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(k === "path" ? zPlainPath(v) : v)}`)
     .join("&");
+}
+// Zidoo's "name" can arrive garbled for non-English characters ("Â¡Three Amigos!"),
+// while the path is encoded correctly, so take the name from the path when possible.
+// The garbling is UTF-8 read as Latin-1/Windows-1252, which leaves telltale "Â", "Ã" or "â€".
+function zName(item) {
+  const name = String(item.name || "");
+  if (!/[ÂÃ]|â€/.test(name)) return name;
+  const plain = zPlainPath(item.path || "");
+  const last = plain.includes("/") ? plain.replace(/\/+$/, "").split("/").pop() : "";
+  return last || name;
 }
 
 async function zCall(path, params, quiet) {
@@ -712,7 +726,7 @@ async function zLoadInner(gen) {
     if (!(j && j.status === 200 && (j.filelist || []).length) && firstOk) j = firstOk;
     if (j && j.status === 200) {
       items = (j.filelist || []).map(f => ({
-        name: f.name, path: f.path, type: f.type, isBDMV: f.isBDMV, isBluray: f.isBluray,
+        name: zName(f), path: f.path, type: f.type, isBDMV: f.isBDMV, isBluray: f.isBluray,
         kind: (f.type === 0 && !f.isBDMV) || isStorageType(f.type) ? "folder" : "file",
         netType: isNetType(f.type) ? f.type : top.netType,
       }));

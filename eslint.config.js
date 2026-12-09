@@ -34,7 +34,7 @@ export default [
       globals: {
         ...globals.node, ...globals.browser,
         isLocalHost: "readonly", irCode: "readonly", DUNE_KEYS: "readonly",
-        zQuery: "readonly", fmtTime: "readonly", cleanIp: "readonly",
+        zQuery: "readonly", zName: "readonly", fmtTime: "readonly", cleanIp: "readonly",
       },
     },
   },
