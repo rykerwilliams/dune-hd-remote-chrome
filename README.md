@@ -61,6 +61,8 @@ Chrome asks for permission to reach just your players' addresses, not every webs
 
 The extension only talks to **home-network addresses**: private IPs (`10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`, `169.254.x.x`) and local names (`dune`, `*.local`, `*.lan`, `*.home.arpa`). Anything else is refused before Chrome is asked for access and again before any command is sent. (Chrome's permission patterns can't describe IP ranges, which is why the manifest lists `http://*/*` as an *optional* permission — nothing is granted until you add a player.)
 
+Full policy: [PRIVACY.md](PRIVACY.md).
+
 ## How it works
 
 Each button sends an HTTP request like:
