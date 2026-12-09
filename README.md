@@ -1,5 +1,6 @@
 # Home Theater Remote for Chrome
 
+[![CI](https://github.com/rykerwilliams/dune-hd-remote-chrome/actions/workflows/ci.yml/badge.svg)](https://github.com/rykerwilliams/dune-hd-remote-chrome/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/rykerwilliams/dune-hd-remote-chrome?label=download&color=ff9900)](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-4285F4?logo=googlechrome&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -101,6 +102,18 @@ Found a bug or have a model that behaves differently? [Open an issue](https://gi
 - [ ] Audio and subtitle track pickers
 - [x] Zidoo players
 - [ ] Auto-discover players on the network
+
+## Development
+
+The extension has no build step. Lint and tests use Node.js 22+:
+
+```bash
+npm install
+npx playwright install chromium
+npm run check
+```
+
+The Playwright tests drive the real popup against simulated Dune HD and Zidoo players built from responses captured from real devices. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

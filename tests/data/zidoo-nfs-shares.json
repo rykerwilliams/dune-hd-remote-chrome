@@ -1,0 +1,16 @@
+{
+ "status": 200,
+ "isExists": true,
+ "perentPath": "10.0.69.33",
+ "filelist": [
+  {
+   "name": "kids",
+   "type": 0,
+   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids",
+   "isBDMV": false,
+   "isBluray": false,
+   "length": 0,
+   "modifyDate": 1733767212000
+  }
+ ]
+}

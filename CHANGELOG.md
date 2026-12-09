@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.3 — 2026-12-09
+- Fixed: switching players while something was loading could show the previous player's folders or status.
+- Fixed: double-clicking a Zidoo folder could open two levels at once.
+- Fixed: Enter on a focused Navigator item pressed OK on the player instead of opening the item.
+- Fixed: a device that isn't a player (e.g. a router) showed as "Connected"; it's now reported.
+- Fixed: changing a player's address left Chrome's access to the old address in place.
+- Fixed: on Dune firmware without the Navigator, it said "Can't reach" instead of explaining.
+- Added a Playwright test suite, ESLint, and CI.
+
 ## 1.4.2 — 2026-12-09
 - Zidoo: fixed opening NFS shares. The player sends some paths already encoded, and they were being encoded twice.
 

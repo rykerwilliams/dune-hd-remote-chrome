@@ -1,0 +1,17 @@
+{
+ "protocol_version": "6",
+ "player_state": "file_playback",
+ "playback_state": "playing",
+ "playback_url": "/tmp/mnt/network/1/M-A-S-H/Season 05/MASH.S05E01.Bug.Out.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+ "playback_speed": "256",
+ "playback_duration": "2715",
+ "playback_position": "941",
+ "playback_volume": "87",
+ "playback_mute": "0",
+ "audio_track": "1",
+ "subtitles_track": "0",
+ "playback_caption": "MASH.S05E01.Bug.Out.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv (1 of 24)",
+ "product_id": "tv175o",
+ "firmware_version": "211223_1641_r15",
+ "product_name": "SmartBox 4K Plus II"
+}

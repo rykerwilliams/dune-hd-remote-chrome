@@ -12,17 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - name: Check manifest version matches tag
         run: |
           v=$(jq -r .version manifest.json)
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "manifest.json version $v does not match tag $GITHUB_REF_NAME"; exit 1; }
+      - run: npm ci
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
       - name: Build extension ZIP
-        run: |
-          mkdir -p dist/home-theater-remote
-          cp -r manifest.json popup.html panel.html popup.css popup.js icons LICENSE dist/home-theater-remote/
-          cd dist && zip -r "../home-theater-remote-${GITHUB_REF_NAME}.zip" home-theater-remote
+        run: node scripts/build-zip.mjs
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: home-theater-remote-*.zip
+          files: dist/home-theater-remote-*.zip
           generate_release_notes: true

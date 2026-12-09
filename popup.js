@@ -57,7 +57,7 @@ let lastLabel = "Connected";
 const isZidoo = () => cfg.type === "zidoo";
 
 function cleanIp(v) {
-  return v.trim().replace(/^https?:\/\//, "").replace(/[\/:].*$/, "");
+  return v.trim().replace(/^https?:\/\//, "").replace(/[/:].*$/, "");
 }
 // Only home-network addresses are allowed: private IPv4 ranges, link-local,
 // and local names (single-label names like "dune", or .local / .lan / .home.arpa).
@@ -113,7 +113,7 @@ function parseResult(xmlText) {
   try {
     const doc = new DOMParser().parseFromString(xmlText, "text/xml");
     doc.querySelectorAll("param").forEach(p => (out[p.getAttribute("name")] = p.getAttribute("value")));
-  } catch (_) {}
+  } catch (_) { /* not XML: return what we have */ }
   return out;
 }
 
@@ -124,10 +124,16 @@ const STATE_LABELS = {
 
 async function call(params, quiet) {
   if (!guard()) return null;
+  const me = cfg;
   if (!quiet) setStatus("busy", "Sending…");
   try {
     const res = await fetchWithTimeout(duneBase() + "?" + new URLSearchParams(params).toString());
     const r = parseResult(await res.text());
+    if (cfg !== me) return null; // a different player was selected meanwhile
+    if (!r.command_status && !r.protocol_version && !r.player_state) {
+      setStatus("bad", `${me.name || me.ip} didn't answer like a Dune player. Check its type, IP and port.`);
+      return null;
+    }
     if (r.command_status && r.command_status !== "ok") {
       setStatus("bad", r.error_description || r.command_status);
     } else {
@@ -136,7 +142,7 @@ async function call(params, quiet) {
     }
     return r;
   } catch (e) {
-    setStatus("bad", "Can't reach " + (cfg.name || cfg.ip));
+    if (cfg === me) setStatus("bad", "Can't reach " + (me.name || me.ip));
     return null;
   }
 }
@@ -156,17 +162,24 @@ function zQuery(params) {
 
 async function zCall(path, params, quiet) {
   if (!guard()) return null;
+  const me = cfg;
   if (!quiet) setStatus("busy", "Sending…");
+  let j;
   try {
-    const qs = zQuery(params);
-    const res = await fetchWithTimeout(`http://${hostPort()}/${path}${qs}`);
-    const j = await res.json();
-    if (!quiet) setOk(lastLabel);
-    return j;
+    const res = await fetchWithTimeout(`http://${hostPort()}/${path}${zQuery(params)}`);
+    const text = await res.text();
+    if (cfg !== me) return null; // a different player was selected meanwhile
+    try { j = JSON.parse(text); } catch (_) { j = null; }
   } catch (e) {
-    setStatus("bad", "Can't reach " + (cfg.name || cfg.ip));
+    if (cfg === me) setStatus("bad", "Can't reach " + (me.name || me.ip));
     return null;
   }
+  if (!j || typeof j !== "object" || !("status" in j)) {
+    setStatus("bad", `${me.name || me.ip} didn't answer like a Zidoo player. Check its type and IP.`);
+    return null;
+  }
+  if (!quiet) setOk(lastLabel);
+  return j;
 }
 const zKey = key => zCall("ZidooControlCenter/RemoteControl/sendkey", { key });
 
@@ -288,7 +301,7 @@ $("ptype").addEventListener("change", e => fillPorts(e.target.value, ""));
 async function checkCurrent() {
   if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("", "Add your player"); return; }
   let ok = false;
-  try { ok = await chrome.permissions.contains({ origins: [originPattern(cfg.ip)] }); } catch (_) {}
+  try { ok = await chrome.permissions.contains({ origins: [originPattern(cfg.ip)] }); } catch (_) { /* treat as not granted */ }
   if (!ok) {
     showSettings(true); loadForm(currentId);
     setStatus("bad", "Click Save to allow access to " + cfg.name);
@@ -302,6 +315,7 @@ async function savePlayer({ name, ip, port, type }) {
   if (!isLocalHost(ip)) { setStatus("bad", "Use a home-network address (e.g. 192.168.x.x or 10.x.x.x)"); return; }
   name = name || `${TYPES[type].label} ${players.length + (editingId ? 0 : 1)}`;
   let p = playerById(editingId);
+  const oldIp = p && p.ip;
   if (p) Object.assign(p, { name, ip, port, type });
   else { p = { id: Date.now().toString(36), name, ip, port, type }; players.push(p); }
   selectPlayer(p.id);
@@ -310,7 +324,7 @@ async function savePlayer({ name, ip, port, type }) {
   // Save first without awaiting: the permission prompt can close the popup, and
   // request() must run in the same click turn (no await before it).
   persist();
-  let granted = false;
+  let granted;
   try {
     granted = await chrome.permissions.request({ origins: [originPattern(ip)] });
   } catch (e) {
@@ -318,8 +332,10 @@ async function savePlayer({ name, ip, port, type }) {
     return;
   }
   if (!granted) { setStatus("bad", "Access to the player was not allowed"); return; }
-  lastKey = "";
-  zStack = [];
+  if (oldIp && oldIp !== ip && !players.some(x => x.ip === oldIp)) {
+    try { await chrome.permissions.remove({ origins: [originPattern(oldIp)] }); } catch (_) { /* already gone */ }
+  }
+  resetNav();
   const r = await refreshStatus();
   if (r) showSettings(false);
 }
@@ -337,21 +353,20 @@ $("remove").addEventListener("click", async () => {
   players = players.filter(x => x.id !== p.id);
   // Drop Chrome's access to that address unless another saved player uses it.
   if (!players.some(x => x.ip === p.ip)) {
-    try { await chrome.permissions.remove({ origins: [originPattern(p.ip)] }); } catch (_) {}
+    try { await chrome.permissions.remove({ origins: [originPattern(p.ip)] }); } catch (_) { /* already gone */ }
   }
   selectPlayer(players[0]?.id || null);
+  resetNav();
   await persist();
   renderPlayers();
   loadForm(currentId);
-  if (currentId) { showSettings(false); checkCurrent(); }
+  if (currentId) { showSettings(false); await checkCurrent(); if (!$("nav").classList.contains("hidden")) showTab("nav"); }
   else { loadForm(null); setStatus("", "Add your player"); }
 });
 
 $("player").addEventListener("change", async e => {
   selectPlayer(e.target.value);
-  lastKey = "";
-  zStack = [];
-  $("np").classList.add("hidden");
+  resetNav();
   await persist();
   loadForm(currentId);
   setStatus("busy", "Connecting to " + cfg.name + "…");
@@ -489,9 +504,21 @@ $("npSeek").addEventListener("change", async e => {
 
 // ---------- Navigator ----------
 let navTimer = null;
-let lastUi = null;
 let lastKey = "";
 let navItems = []; // [{ label, icon, onClick, onMenu }]
+let navGen = 0;    // bumped whenever what the Navigator should show changes; older replies are dropped
+let zBusy = false;
+
+function resetNav() {
+  navGen++;
+  lastKey = "";
+  zStack = [];
+  zBusy = false;
+  $("navFilter").value = "";
+  renderCrumbs([]);
+  navMessage("");
+  $("np").classList.add("hidden");
+}
 
 function renderCrumbs(path) {
   const crumbs = $("crumbs");
@@ -539,7 +566,9 @@ async function getUiState() {
   if (!cfg.ip || !isLocalHost(cfg.ip)) return null;
   try {
     const res = await fetchWithTimeout(duneBase() + "?cmd=ui_state&result_syntax=json");
-    return await res.json();
+    const text = await res.text();
+    // Firmware without ui_state answers with an XML error instead of JSON.
+    try { return JSON.parse(text); } catch (_) { return parseResult(text); }
   } catch (_) {
     return null;
   }
@@ -590,8 +619,10 @@ function renderDune(ui) {
 }
 
 async function refreshDune() {
-  lastUi = await getUiState();
-  renderDune(lastUi);
+  const me = cfg, gen = navGen;
+  const ui = await getUiState();
+  if (cfg !== me || gen !== navGen || isZidoo()) return;
+  renderDune(ui);
 }
 
 async function duneNav(cmd, itemId, extra) {
@@ -621,6 +652,17 @@ function zIcon(it) {
 const zErr = j => (j ? ` (player said: ${j.msg || "status " + j.status})` : " (no reply)");
 
 async function zLoad() {
+  const gen = ++navGen;
+  zBusy = true;
+  try {
+    await zLoadInner(gen);
+  } finally {
+    if (gen === navGen) zBusy = false;
+  }
+}
+
+async function zLoadInner(gen) {
+  const stale = () => gen !== navGen || !isZidoo();
   renderCrumbs(["Devices", ...zStack.map(s => s.name)]);
   $("navMsg").textContent = "Loading…";
   const top = zStack[zStack.length - 1];
@@ -628,6 +670,7 @@ async function zLoad() {
   let j = null;
   if (!top) {
     j = await zCall("ZidooFileControl/getDevices", null, true);
+    if (stale()) return;
     if (j && j.status === 200) {
       items = (j.devices || []).map(d => ({ name: d.name, path: d.path, type: d.type, kind: "device", netType: isNetType(d.type) ? d.type : 0 }));
     }
@@ -635,6 +678,7 @@ async function zLoad() {
     // Saved NFS/SMB servers. Some firmware only answers with the SMB code, so retry with it.
     for (const type of [top.type, 1005]) {
       j = await zCall("ZidooFileControl/getHost", { path: top.path, type: String(type) }, true);
+      if (stale()) return;
       if (j && j.status === 200 && (j.hosts || []).length) break;
     }
     if (j && j.status === 200) {
@@ -654,6 +698,7 @@ async function zLoad() {
     let firstOk = null;
     for (const type of types) {
       j = await zCall("ZidooFileControl/getFileList", { path: top.path, type: String(type) }, true);
+      if (stale()) return;
       if (j && j.status === 200) {
         if ((j.filelist || []).length) break;
         firstOk = firstOk || j;
@@ -674,6 +719,7 @@ async function zLoad() {
 }
 
 async function zOpen(it) {
+  if (zBusy) return; // the list on screen is about to be replaced
   if (it.kind === "file") {
     $("navMsg").textContent = "Starting " + it.name + "…";
     const j = await zCall("ZidooFileControl/openFile", { path: it.path, videoplaymode: "0" });
@@ -688,7 +734,7 @@ async function zOpen(it) {
 
 // --- Navigator controls ---
 $("navBack").addEventListener("click", () => {
-  if (isZidoo()) { if (zStack.length) { zStack.pop(); $("navFilter").value = ""; zLoad(); } }
+  if (isZidoo()) { if (zStack.length) { zStack.pop(); $("navFilter").value = ""; zLoad(); } else zLoad(); }
   else duneNav("ui_action_return");
 });
 $("navTop").addEventListener("click", () => {
@@ -707,6 +753,7 @@ function showTab(which) {
     $(id).setAttribute("aria-selected", String(on));
   }
   clearInterval(navTimer);
+  navGen++;
   if (nav) {
     if (isZidoo()) zLoad();
     else { lastKey = ""; refreshDune(); navTimer = setInterval(refreshDune, 1500); }
@@ -733,6 +780,8 @@ for (let n = 0; n <= 9; n++) KEYMAP[String(n)] = "N" + n;
 
 document.addEventListener("keydown", e => {
   if (e.target.matches("input, select")) return;
+  // Enter/Space on a focused button (a Navigator item, Save, a tab…) should press that button.
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest("button") && !e.target.closest("button[data-k]")) return;
   if (!$("nav").classList.contains("hidden") && e.key === "Backspace") { e.preventDefault(); $("navBack").click(); return; }
   const k = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
   if (!k) return;
@@ -753,7 +802,7 @@ document.addEventListener("keydown", e => {
     $("openTab").classList.add("hidden");
     $("openPanel").classList.add("hidden");
   }
-  try { windowId = (await chrome.windows.getCurrent()).id; } catch (_) {}
+  try { windowId = (await chrome.windows.getCurrent()).id; } catch (_) { /* side panel button will report it */ }
   const saved = await chrome.storage.local.get(["players", "currentId", "ip", "port", "tab"]);
   players = Array.isArray(saved.players) ? saved.players : [];
   // Migrate the single-player setting from v1.1.
