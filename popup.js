@@ -148,19 +148,21 @@ async function call(params, quiet) {
 }
 
 // ---------- Zidoo driver ----------
-// Zidoo hands out some paths form-encoded, the way Java's URLEncoder writes them:
+// Zidoo hands out some paths already form-encoded, the way Java's URLEncoder writes them:
 // "/" as %2F and spaces as "+" ("%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2FMy+Movie"). Others are
-// plain ("/mnt/nfs/", "10.0.69.33"). An encoded path never contains a raw "/", so turn
-// encoded ones back into plain paths first; every path is then sent encoded exactly once.
+// plain ("/mnt/nfs/", "10.0.69.33"). An encoded path never contains a raw "/".
+const zIsEncoded = p => !String(p).includes("/") && String(p).includes("%");
 function zPlainPath(p) {
   p = String(p);
-  if (p.includes("/") || !p.includes("%")) return p; // already plain
+  if (!zIsEncoded(p)) return p;
   try { return decodeURIComponent(p.replace(/\+/g, " ")); } catch (_) { return p; }
 }
+// Encoded paths go back exactly as the Zidoo wrote them (it reads its own encoding best);
+// plain ones are encoded once.
 function zQuery(params) {
   if (!params) return "";
   return "?" + Object.entries(params)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(k === "path" ? zPlainPath(v) : v)}`)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${k === "path" && zIsEncoded(v) ? v : encodeURIComponent(v)}`)
     .join("&");
 }
 // Zidoo's "name" can arrive garbled for non-English characters ("Â¡Three Amigos!"),

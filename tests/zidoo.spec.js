@@ -87,7 +87,10 @@ test.describe("Navigator", () => {
     await expect(items(page)).toHaveText(["🎬8-Bit Christmas (2021).mkv"]);
     expect((await p.last("getFileList")).params.path).toBe(BITXMAS);
     await items(page).first().locator("button").click();
-    expect((await waitForRequest(page, "openFile")).params.path).toBe(`${BITXMAS}/8-Bit Christmas (2021).mkv`);
+    const play = await waitForRequest(page, "openFile");
+    expect(play.params.path).toBe(`${BITXMAS}/8-Bit Christmas (2021).mkv`);
+    // Sent exactly as the Zidoo listed it.
+    expect(play.url).toContain("path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D%2F8-Bit+Christmas+%282021%29.mkv&");
   });
 
   test("clicking a file plays it", async ({ page }) => {

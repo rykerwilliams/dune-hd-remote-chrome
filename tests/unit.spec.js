@@ -37,14 +37,14 @@ test("zQuery sends Zidoo paths encoded exactly once", async ({ page }) => {
   expect(r.percentInName).toBe("?path=%2Fmnt%2F100%25%20Hits");
 });
 
-test("zQuery turns Zidoo's + spaces back into spaces, but keeps a real + in plain paths", async ({ page }) => {
+test("zQuery sends the Zidoo's own encoded paths back untouched, and keeps a real + in plain paths", async ({ page }) => {
   const r = await page.evaluate(() => ({
     // Exactly as the Zidoo listed this folder.
     plusSpaces: zQuery({ path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D" }),
     encodedPlus: zQuery({ path: "%2Fmnt%2Fmovies%2FRomeo%2BJuliet.mkv" }),
     plainPlus: zQuery({ path: "/mnt/movies/Romeo+Juliet.mkv" }),
   }));
-  expect(r.plusSpaces).toBe("?path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit%20Christmas%20%5B2021%5D");
+  expect(r.plusSpaces).toBe("?path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D");
   expect(r.encodedPlus).toBe("?path=%2Fmnt%2Fmovies%2FRomeo%2BJuliet.mkv");
   expect(r.plainPlus).toBe(r.encodedPlus);
 });
