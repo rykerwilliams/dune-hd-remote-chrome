@@ -12,7 +12,7 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 <p align="center">
   <img src="docs/remote.png" width="280" alt="The remote: power, color keys, arrow pad with OK, playback, volume and menu buttons">
   &nbsp;&nbsp;
-  <img src="docs/remote-more.png" width="280" alt="The remote with the number pad and extra buttons expanded">
+  <img src="docs/navigator.png" width="330" alt="The Navigator tab listing a TV season's episode files with breadcrumbs and a filter box">
 </p>
 
 ## Features
@@ -21,6 +21,8 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 - Playback: play/pause, stop, rewind, fast forward, previous/next, slow
 - Volume, page up/down, audio track, subtitles, zoom, setup
 - Number pad, Clear, Search, Mode, Movies/Music/TV, Recent, Favorites, discrete Power On and Standby
+- **Navigator** — a live copy of the player's file browser: breadcrumbs, Back/Top, a filter box; click to open a folder or play a file, right-click for the item's menu on the TV
+- **Now Playing** — title, progress and a slider to jump anywhere in the video
 - **Multiple players** — name each Dune ("Living room", "Basement") and switch from a dropdown
 - Live player status (Menu, Playing file, Standby, and so on)
 - Keyboard shortcuts in side panel/tab mode:
@@ -68,7 +70,9 @@ http://<player-ip>/cgi-bin/do?cmd=ir_code&ir_code=E718BF00
 
 ## Compatibility
 
-Works with Dune HD models that support IP Control (all models since 2009 on recent firmware). Some buttons only do something on certain models or remotes.
+The remote works with Dune HD models that support IP Control (all models since 2009 on recent firmware). Some buttons only do something on certain models or remotes.
+
+The Navigator needs IP Control protocol 5 or newer (firmware from 2019 onward). Tested on a SmartBox 4K Plus II (protocol 6).
 
 ## Troubleshooting
 
@@ -81,8 +85,10 @@ Found a bug or have a model that behaves differently? [Open an issue](https://gi
 
 ## Roadmap
 
-- [ ] Navigator view — browse the player's storage and start playback from Chrome
-- [ ] Now Playing — title, progress bar and seeking
+- [x] Navigator view
+- [x] Now Playing with seeking
+- [ ] Audio and subtitle track pickers
+- [ ] Zidoo players
 - [ ] Auto-discover players on the network
 
 ## License

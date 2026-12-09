@@ -35,6 +35,29 @@
     <p class="hint">Find the IP on the Dune under Setup → Network (or in your router's device list). Chrome asks once for each player's address.</p>
   </section>
 
+  <div id="np" class="np hidden">
+    <div id="npTitle" class="np-title"></div>
+    <input type="range" id="npSeek" min="0" max="1" value="0" step="1" aria-label="Playback position">
+    <div class="np-times"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tabRemote" role="tab" aria-selected="true" class="tab active">Remote</button>
+    <button id="tabNav" role="tab" aria-selected="false" class="tab">Navigator</button>
+  </div>
+
+  <section id="nav" class="hidden" aria-label="Navigator">
+    <div class="nav-bar">
+      <button id="navBack" class="sm" title="Back one screen">◀ Back</button>
+      <button id="navTop" class="sm" title="Go to the main screen">⌂ Top</button>
+      <input id="navFilter" type="search" placeholder="Filter…" aria-label="Filter items">
+    </div>
+    <div id="crumbs" class="crumbs"></div>
+    <div id="navMsg" class="hint" role="status" aria-live="polite"></div>
+    <ul id="navList" class="nav-list"></ul>
+    <p class="hint">Click to open or play · right-click for the item's menu on the TV</p>
+  </section>
+
   <main id="remote">
     <div class="row">
       <button data-k="POWER" class="red">⏻</button>

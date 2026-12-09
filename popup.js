@@ -74,6 +74,7 @@ async function call(params, quiet) {
     } else {
       const label = STATE_LABELS[r.player_state] || r.player_state || "Connected";
       setStatus("ok", players.length > 1 ? `${cfg.name}: ${label}` : label);
+      updateNowPlaying(r);
     }
     return r;
   } catch (e) {
@@ -197,6 +198,8 @@ $("remove").addEventListener("click", async () => {
 
 $("player").addEventListener("change", async e => {
   selectPlayer(e.target.value);
+  lastKey = "";
+  $("np").classList.add("hidden");
   await persist();
   loadForm(currentId);
   setStatus("busy", "Connecting to " + cfg.name + "…");
@@ -213,6 +216,176 @@ $("openPanel").addEventListener("click", async () => {
   }
 });
 
+// ---------- Now playing ----------
+let seeking = false;
+const fmtTime = sec => {
+  sec = Math.max(0, Math.floor(+sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s2 = String(sec % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
+};
+
+function updateNowPlaying(r) {
+  const playing = /_playback$/.test(r.player_state || "");
+  $("np").classList.toggle("hidden", !playing);
+  if (!playing) return;
+  const title = r.playback_caption || (r.playback_url || "").split("/").pop() || "Playing";
+  $("npTitle").textContent = title;
+  $("npTitle").title = title;
+  const dur = +r.playback_duration || 0;
+  $("npSeek").max = String(dur || 1);
+  $("npSeek").disabled = !dur;
+  $("npDur").textContent = fmtTime(dur);
+  if (!seeking) {
+    $("npSeek").value = r.playback_position || 0;
+    $("npPos").textContent = fmtTime(r.playback_position);
+  }
+}
+
+$("npSeek").addEventListener("input", e => { seeking = true; $("npPos").textContent = fmtTime(e.target.value); });
+$("npSeek").addEventListener("change", async e => {
+  await call({ cmd: "set_playback_state", position: String(Math.floor(e.target.value)) });
+  seeking = false;
+});
+
+// ---------- Navigator (mirrors the file browser on the TV) ----------
+let navTimer = null;
+let lastUi = null;
+let lastKey = "";
+
+async function getUiState() {
+  if (!cfg.ip) return null;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const res = await fetch(base() + "?cmd=ui_state&result_syntax=json", { signal: ctrl.signal, cache: "no-store" });
+    return await res.json();
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function iconFor(item) {
+  const i = (item.icon || "").toLowerCase();
+  if (/folder|dir/.test(i)) return "📁";
+  if (/video|movie|dvd|bluray|bd_/.test(i)) return "🎬";
+  if (/audio|music|song/.test(i)) return "🎵";
+  if (/image|photo|picture/.test(i)) return "🖼️";
+  if (/playlist/.test(i)) return "📃";
+  if (/unknown|file/.test(i)) return "📄";
+  return "•";
+}
+
+function renderNav(ui) {
+  const list = $("navList");
+  const msg = $("navMsg");
+  if (!ui) {
+    lastKey = "";
+    list.replaceChildren();
+    $("crumbs").replaceChildren();
+    msg.textContent = "Can't reach " + (cfg.name || cfg.ip || "the player");
+    return;
+  }
+  if (ui.player_state) {
+    updateNowPlaying(ui);
+    const label = STATE_LABELS[ui.player_state] || ui.player_state;
+    setStatus("ok", players.length > 1 ? `${cfg.name}: ${label}` : label);
+  }
+  const screen = ui.ui_state && ui.ui_state.screen;
+  if (!ui.ui_state) {
+    lastKey = "";
+    list.replaceChildren();
+    $("crumbs").replaceChildren();
+    msg.textContent = "This player's firmware doesn't support the Navigator (needs IP Control protocol 5 or newer).";
+    return;
+  }
+  const filter = $("navFilter").value.trim().toLowerCase();
+  const key = JSON.stringify([ui.ui_state.version, screen && screen.items_version, screen && screen.folder_id, filter, (ui.ui_state.dialogs || []).length]);
+  if (key === lastKey) return;
+  lastKey = key;
+
+  // Breadcrumbs
+  const path = (screen && screen.navigator_path) || [];
+  const crumbs = $("crumbs");
+  crumbs.replaceChildren();
+  path.forEach((p, i) => {
+    if (i) crumbs.append(" › ");
+    const el = document.createElement(i === path.length - 1 ? "b" : "span");
+    el.textContent = p;
+    crumbs.append(el);
+  });
+
+  if (!screen || screen.type !== "navigator" || !Array.isArray(screen.items)) {
+    list.replaceChildren();
+    const playing = /_playback$/.test(ui.player_state || "");
+    msg.textContent = playing
+      ? "Playing on the TV. Click Back to return to the file list."
+      : `The TV is showing a ${(screen && screen.type) || "different"} screen. Use the remote, or click Back.`;
+    return;
+  }
+
+  const items = screen.items.filter(it => !filter || (it.caption || it.id || "").toLowerCase().includes(filter));
+  const total = screen.items_total_count || screen.items.length;
+  const dialogs = (ui.ui_state.dialogs || []).length;
+  msg.textContent = dialogs
+    ? "A menu or dialog is open on the TV — use the remote's arrows and OK."
+    : filter
+      ? `${items.length} of ${screen.items.length} items match`
+      : total > screen.items.length ? `Showing ${screen.items.length} of ${total} items` : `${total} item${total === 1 ? "" : "s"}`;
+
+  list.replaceChildren(...items.map(it => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const ico = document.createElement("span");
+    ico.className = "ico";
+    ico.textContent = iconFor(it);
+    ico.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.textContent = it.caption || it.id;
+    b.append(ico, name);
+    b.addEventListener("click", () => navAction("ui_action_enter", it.id));
+    b.addEventListener("contextmenu", e => { e.preventDefault(); navAction("ui_action_popup_menu", it.id); });
+    li.append(b);
+    return li;
+  }));
+}
+
+async function refreshNav() {
+  lastUi = await getUiState();
+  renderNav(lastUi);
+}
+
+async function navAction(cmd, itemId, extra) {
+  const params = { cmd, ...(extra || {}) };
+  if (itemId !== undefined) params.item_id = itemId;
+  await call(params);
+  setTimeout(refreshNav, 350);
+}
+
+$("navBack").addEventListener("click", () => navAction("ui_action_return"));
+$("navTop").addEventListener("click", () => navAction("ui_action_return", undefined, { count: "-1" }));
+$("navFilter").addEventListener("input", () => renderNav(lastUi));
+
+function showTab(which) {
+  const nav = which === "nav";
+  $("nav").classList.toggle("hidden", !nav);
+  $("remote").classList.toggle("hidden", nav);
+  document.body.classList.toggle("navmode", nav);
+  for (const [id, on] of [["tabRemote", !nav], ["tabNav", nav]]) {
+    $(id).classList.toggle("active", on);
+    $(id).setAttribute("aria-selected", String(on));
+  }
+  clearInterval(navTimer);
+  if (nav) { lastKey = ""; refreshNav(); navTimer = setInterval(refreshNav, 1500); }
+  chrome.storage.local.set({ tab: which });
+}
+$("tabRemote").addEventListener("click", () => showTab("remote"));
+$("tabNav").addEventListener("click", () => showTab("nav"));
+
+// Keep status and now-playing fresh while open.
+setInterval(() => { if (cfg.ip && $("nav").classList.contains("hidden")) call({ cmd: "status" }, true); }, 3000);
+
 // Keyboard shortcuts
 const KEYMAP = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
@@ -224,6 +397,7 @@ for (let n = 0; n <= 9; n++) KEYMAP[String(n)] = "N" + n;
 
 document.addEventListener("keydown", e => {
   if (e.target.matches("input, select")) return;
+  if (!$("nav").classList.contains("hidden") && e.key === "Backspace") { e.preventDefault(); navAction("ui_action_return"); return; }
   const k = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
   if (!k) return;
   e.preventDefault();
@@ -244,7 +418,7 @@ document.addEventListener("keydown", e => {
     $("openPanel").classList.add("hidden");
   }
   try { windowId = (await chrome.windows.getCurrent()).id; } catch (_) {}
-  const saved = await chrome.storage.local.get(["players", "currentId", "ip", "port"]);
+  const saved = await chrome.storage.local.get(["players", "currentId", "ip", "port", "tab"]);
   players = Array.isArray(saved.players) ? saved.players : [];
   // Migrate the single-player setting from v1.1.
   if (!players.length && saved.ip) {
@@ -256,5 +430,6 @@ document.addEventListener("keydown", e => {
   await persist();
   renderPlayers();
   loadForm(currentId);
-  checkCurrent();
+  await checkCurrent();
+  if (saved.tab === "nav" && cfg.ip) showTab("nav");
 })();

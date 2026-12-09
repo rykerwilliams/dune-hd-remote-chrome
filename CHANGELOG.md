@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2026-12-09
+- Navigator tab: browse the player's file browser from Chrome, open folders, play files, open an item's menu on the TV, filter long lists.
+- Now Playing bar with title, elapsed/total time and a seek slider.
+
 ## 1.2.0 — 2026-12-09
 - Multiple players: add, name, edit and remove players, and switch between them from a dropdown.
 - Removing a player also removes Chrome's access to its address.

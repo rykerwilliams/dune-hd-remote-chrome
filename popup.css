@@ -43,3 +43,23 @@ input, select { font: inherit; padding: 7px; border-radius: 7px; border: 1px sol
 button.link { background: none; border: none; height: auto; padding: 2px 0; font-size: 12px; color: #ff9900; }
 button.link:hover { background: none; text-decoration: underline; }
 button.link.danger { color: #e5484d; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; background: #1b212b; padding: 3px; border-radius: 10px; }
+button.tab { height: 30px; font-size: 13px; border: none; background: none; border-radius: 8px; }
+button.tab.active { background: #2c3543; color: #ff9900; font-weight: 600; }
+button.tab:active { transform: none; }
+body.navmode:not(.panel):not(.tab) { width: 380px; }
+.nav-bar { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; margin-bottom: 6px; }
+.nav-bar button { height: 32px; padding: 0 10px; }
+.nav-bar input { min-width: 0; }
+.crumbs { font-size: 12px; color: #9aa3ad; margin: 2px 0 4px; overflow-wrap: anywhere; }
+.crumbs b { color: #e6e8eb; font-weight: 600; }
+.nav-list { list-style: none; margin: 0; padding: 0; max-height: 400px; overflow-y: auto; border-radius: 8px; background: #1b212b; }
+body.panel .nav-list, body.tab .nav-list { max-height: none; }
+.nav-list button { display: flex; gap: 8px; align-items: flex-start; width: 100%; height: auto; min-height: 34px; padding: 7px 9px; text-align: left; font-size: 12px; line-height: 1.3; border: none; border-bottom: 1px solid #232a35; border-radius: 0; background: none; overflow-wrap: anywhere; }
+.nav-list button:hover { background: #232a35; }
+.nav-list button:active { transform: none; }
+.nav-list .ico { flex: none; width: 18px; text-align: center; }
+.np { background: #1b212b; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.np-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.np input[type=range] { width: 100%; padding: 0; accent-color: #ff9900; }
+.np-times { display: flex; justify-content: space-between; font-size: 11px; color: #9aa3ad; font-variant-numeric: tabular-nums; }
