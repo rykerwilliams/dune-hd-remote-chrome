@@ -33,6 +33,24 @@ let cfg = { ip: "", port: "80" };
 function cleanIp(v) {
   return v.trim().replace(/^https?:\/\//, "").replace(/[\/:].*$/, "");
 }
+// Only home-network addresses are allowed: private IPv4 ranges, link-local,
+// and local names (single-label names like "dune", or .local / .lan / .home.arpa).
+// Chrome permission patterns can't express IP ranges, so this is enforced here.
+function isLocalHost(host) {
+  host = String(host || "").toLowerCase();
+  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (m) {
+    const [a, b] = [+m[1], +m[2]];
+    if ([m[1], m[2], m[3], m[4]].some(x => +x > 255)) return false;
+    return a === 10 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254);
+  }
+  if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(host)) return false;
+  return !host.includes(".") || /\.(local|lan|home\.arpa|internal)$/.test(host);
+}
+
 // Match patterns ignore the port, so this covers both port 80 and 11080.
 const originPattern = ip => `http://${ip}/*`;
 
@@ -62,6 +80,7 @@ const STATE_LABELS = {
 
 async function call(params, quiet) {
   if (!cfg.ip) { showSettings(true); loadForm(null); setStatus("bad", "Add your player"); return null; }
+  if (!isLocalHost(cfg.ip)) { setStatus("bad", "Blocked: not a home-network address"); return null; }
   const url = base() + "?" + new URLSearchParams(params).toString();
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 4000);
@@ -155,6 +174,7 @@ async function checkCurrent() {
 $("save").addEventListener("click", async () => {
   const ip = cleanIp($("ip").value);
   if (!ip) { setStatus("bad", "Enter an IP address"); return; }
+  if (!isLocalHost(ip)) { setStatus("bad", "Use a home-network address (e.g. 192.168.x.x or 10.x.x.x)"); return; }
   const port = $("port").value;
   const name = $("name").value.trim() || `Dune ${players.length + (editingId ? 0 : 1)}`;
   let p = playerById(editingId);
@@ -253,7 +273,7 @@ let lastUi = null;
 let lastKey = "";
 
 async function getUiState() {
-  if (!cfg.ip) return null;
+  if (!cfg.ip || !isLocalHost(cfg.ip)) return null;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 4000);
   try {

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 — 2026-12-09
+- Only home-network addresses (private IPs and local names) can be added or contacted.
+
 ## 1.3.0 — 2026-12-09
 - Navigator tab: browse the player's file browser from Chrome, open folders, play files, open an item's menu on the TV, filter long lists.
 - Now Playing bar with title, elapsed/total time and a seek slider.
