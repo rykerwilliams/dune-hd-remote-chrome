@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dune HD Remote</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="panel">
+  <header>
+    <div class="status"><span id="dot" class="dot"></span><span id="state" role="status" aria-live="polite">Not connected</span></div>
+    <div class="hdr-btns">
+      <button id="openPanel" class="icon" title="Open in side panel (stays open)" aria-label="Open in side panel">◧</button>
+      <button id="openTab" class="icon" title="Open in a tab" aria-label="Open in a tab">⤢</button>
+      <button id="gear" class="icon" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <section id="settings" class="hidden">
+    <label>Player IP address <input id="ip" placeholder="192.168.1.50"></label>
+    <label>Port
+      <select id="port">
+        <option value="80">80 (most models)</option>
+        <option value="11080">11080 (Google-certified / ATV models)</option>
+      </select>
+    </label>
+    <button id="save" class="wide">Save &amp; test</button>
+    <p class="hint">Find the IP on the Dune under Setup → Network (or in your router's device list).</p>
+  </section>
+
+  <main id="remote">
+    <div class="row">
+      <button data-k="POWER" class="red">⏻</button>
+      <button data-cmd="main_screen" title="Home / main menu">⌂</button>
+      <button data-k="EJECT">⏏</button>
+      <button data-k="MUTE">🔇</button>
+    </div>
+
+    <div class="row">
+      <button data-k="A" class="ca">A</button>
+      <button data-k="B" class="cb">B</button>
+      <button data-k="C" class="cc">C</button>
+      <button data-k="D" class="cd">D</button>
+    </div>
+
+    <div class="dpad">
+      <button data-k="TOP_MENU" class="sm">Top<br>Menu</button>
+      <button data-k="UP">▲</button>
+      <button data-k="POPUP_MENU" class="sm">Pop-up<br>Menu</button>
+      <button data-k="LEFT">◀</button>
+      <button data-k="ENTER" class="ok">OK</button>
+      <button data-k="RIGHT">▶</button>
+      <button data-k="RETURN" class="sm">Back</button>
+      <button data-k="DOWN">▼</button>
+      <button data-k="INFO" class="sm">Info</button>
+    </div>
+
+    <div class="row">
+      <button data-k="REW">⏪</button>
+      <button data-k="PLAY">⏯</button>
+      <button data-k="STOP">⏹</button>
+      <button data-k="FWD">⏩</button>
+    </div>
+    <div class="row">
+      <button data-k="PREV">⏮</button>
+      <button data-k="PAUSE">⏸</button>
+      <button data-k="SLOW" class="sm">Slow</button>
+      <button data-k="NEXT">⏭</button>
+    </div>
+
+    <div class="row">
+      <button data-k="VOL_DOWN">🔉</button>
+      <button data-k="VOL_UP">🔊</button>
+      <button data-k="PAGE_UP" class="sm">P+</button>
+      <button data-k="PAGE_DOWN" class="sm">P−</button>
+    </div>
+
+    <div class="row">
+      <button data-k="AUDIO" class="sm">Audio</button>
+      <button data-k="SUBTITLE" class="sm">Subs</button>
+      <button data-k="ZOOM" class="sm">Zoom</button>
+      <button data-k="SETUP" class="sm">Setup</button>
+    </div>
+
+    <details>
+      <summary>Number pad &amp; more</summary>
+      <div class="numpad">
+        <button data-k="N1">1</button><button data-k="N2">2</button><button data-k="N3">3</button>
+        <button data-k="N4">4</button><button data-k="N5">5</button><button data-k="N6">6</button>
+        <button data-k="N7">7</button><button data-k="N8">8</button><button data-k="N9">9</button>
+        <button data-k="CLEAR" class="sm">Clear</button><button data-k="N0">0</button><button data-k="SEARCH" class="sm">Search</button>
+      </div>
+      <div class="row">
+        <button data-k="MODE" class="sm">Mode</button>
+        <button data-k="MOVIES" class="sm">Movies</button>
+        <button data-k="MUSIC" class="sm">Music</button>
+        <button data-k="TV" class="sm">TV</button>
+      </div>
+      <div class="row">
+        <button data-k="POWER_ON" class="sm">Power On</button>
+        <button data-cmd="standby" class="sm">Standby</button>
+        <button data-k="RECENT" class="sm">Recent</button>
+        <button data-k="FAVORITES" class="sm">Favs</button>
+      </div>
+    </details>
+
+    <p class="hint keys">Keyboard: arrows, Enter=OK, Backspace=Back, Space=Play/Pause, +/− volume, M mute, I info, 0–9</p>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
