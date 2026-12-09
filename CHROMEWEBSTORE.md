@@ -159,7 +159,7 @@ https://github.com/rykerwilliams/dune-hd-remote-chrome
 
 ## Package
 
-Upload the ZIP that the release workflow attaches to the GitHub release (`home-theater-remote-vX.Y.Z.zip`), or build the same thing by zipping just the files below. It contains only the files Chrome needs: `manifest.json`, `popup.html`, `panel.html`, `popup.css`, `popup.js`, `icons/` and `LICENSE`.
+Upload the **Chrome** ZIP that the release workflow attaches to the GitHub release (`home-theater-remote-chrome-vX.Y.Z.zip`), or run `npm run build` and use `dist/`. Don't upload the Firefox ZIP here. It contains only the files Chrome needs: `manifest.json`, `popup.html`, `panel.html`, `popup.css`, `popup.js`, `icons/` and `LICENSE`.
 
 ## Version History
 

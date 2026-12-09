@@ -52,3 +52,29 @@ test("store listing matches the manifest", () => {
 test("changelog has an entry for this version", () => {
   expect(read("CHANGELOG.md")).toContain(`## ${manifest.version} `);
 });
+
+test.describe("Firefox package", () => {
+  test("manifest swaps the side panel for a sidebar and adds Firefox's settings", async () => {
+    const { firefoxManifest, GECKO_ID } = await import("../scripts/manifests.mjs");
+    const ff = firefoxManifest(manifest);
+    expect(ff.side_panel).toBeUndefined();
+    expect(ff.permissions).toEqual(["storage"]);
+    expect(ff.sidebar_action.default_panel).toBe("panel.html");
+    expect(ff.browser_specific_settings.gecko).toEqual({
+      id: GECKO_ID,
+      strict_min_version: "140.0",
+      data_collection_permissions: { required: ["none"] },
+    });
+    expect(ff.browser_specific_settings.gecko_android.strict_min_version).toBe("142.0");
+    // Everything else is shared with Chrome.
+    for (const k of ["name", "version", "description", "action", "icons", "optional_host_permissions"]) {
+      expect(ff[k]).toEqual(manifest[k]);
+    }
+  });
+
+  test("Firefox listing matches the manifest", () => {
+    const listing = read("FIREFOX-ADDONS.md");
+    expect(listing).toContain("```\n" + manifest.name + "\n```");
+    expect(listing).toContain(`| ${manifest.version} |`);
+  });
+});

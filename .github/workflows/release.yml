@@ -22,10 +22,12 @@ jobs:
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "manifest.json version $v does not match tag $GITHUB_REF_NAME"; exit 1; }
       - run: npm ci
       - run: npm run lint
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox
       - run: npm test
-      - name: Build extension ZIP
-        run: node scripts/build-zip.mjs
+      - name: Build Chrome and Firefox packages
+        run: npm run build
+      - name: Mozilla add-on linter (Firefox package)
+        run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:

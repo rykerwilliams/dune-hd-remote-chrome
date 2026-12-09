@@ -8,6 +8,7 @@
 //   denyPermission: if true, chrome.permissions.request() returns false
 //   devices: { "<host[:port]>": device } — see dune()/zidoo() below; kind "web" is any other web server
 //   delays:  [{ match: "<substring of URL>", ms }] — slow down matching requests
+//   browser: "firefox" | "other" — which side-panel API exists (default: Chrome's)
 //
 // Everything the page does is recorded on window.__test for assertions.
 (() => {
@@ -43,10 +44,17 @@
       },
     },
     windows: { async getCurrent() { return { id: 1 }; } },
-    sidePanel: { async open() {} },
+    sidePanel: { async open() { t.panelOpened = "chrome"; } },
     tabs: { create() {} },
     runtime: { getURL: p => p },
   };
+
+  // browser: "firefox" removes Chrome's side panel and adds Firefox's sidebar;
+  // browser: "other" has neither (e.g. a Chromium browser without the side panel API).
+  if (cfg.browser === "firefox" || cfg.browser === "other") delete window.chrome.sidePanel;
+  if (cfg.browser === "firefox") {
+    window.browser = { sidebarAction: { async open() { t.panelOpened = "firefox"; } } };
+  }
 
   const devices = cfg.devices || {};
   const sleep = ms => new Promise(r => setTimeout(r, ms));

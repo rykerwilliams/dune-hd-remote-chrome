@@ -7,7 +7,9 @@
 - Fixed: a device that isn't a player (e.g. a router) showed as "Connected"; it's now reported.
 - Fixed: changing a player's address left Chrome's access to the old address in place.
 - Fixed: on Dune firmware without the Navigator, it said "Can't reach" instead of explaining.
-- Added a Playwright test suite, ESLint, and CI.
+- **Firefox support:** a Firefox package (Firefox 140+, Android 142+) built from the same code, using Firefox's sidebar in place of Chrome's side panel.
+- The side-panel button is hidden in browsers that have neither.
+- Added a Playwright test suite (run in Chrome and Firefox), ESLint, Mozilla's add-on linter, and CI.
 
 ## 1.4.2 — 2026-12-09
 - Zidoo: fixed opening NFS shares. The player sends some paths already encoded, and they were being encoded twice.

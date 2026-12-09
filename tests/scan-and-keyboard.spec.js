@@ -91,3 +91,23 @@ test.describe("Layouts", () => {
     await expect(items(page)).toHaveCount(25);
   });
 });
+
+test.describe("Side panel", () => {
+  test("Chrome opens its side panel", async ({ page }) => {
+    await openPopup(page);
+    await page.click("#openPanel");
+    expect(await page.evaluate(() => window.__test.panelOpened)).toBe("chrome");
+  });
+
+  test("Firefox opens its sidebar", async ({ page }) => {
+    await openPopup(page, setup({ browser: "firefox" }));
+    await page.click("#openPanel");
+    expect(await page.evaluate(() => window.__test.panelOpened)).toBe("firefox");
+  });
+
+  test("the button is hidden where neither exists", async ({ page }) => {
+    await openPopup(page, setup({ browser: "other" }));
+    await expect(page.locator("#state")).toHaveText("Playing file");
+    await expect(page.locator("#openPanel")).toBeHidden();
+  });
+});

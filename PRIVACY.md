@@ -2,7 +2,7 @@
 
 _Last updated: December 9, 2026_
 
-Home Theater Remote is a Chrome extension that lets you control Dune HD and Zidoo media players on your home network. It is built to keep everything on your own computer and your own network.
+Home Theater Remote is a browser extension (for Chrome and Firefox) that lets you control Dune HD and Zidoo media players on your home network. It is built to keep everything on your own computer and your own network.
 
 ## What the extension stores
 
@@ -14,7 +14,7 @@ For each player you add, the extension saves:
 
 plus which player and which tab (Remote or Navigator) you last used.
 
-This is stored locally in Chrome on your computer. It is not synced to your Google account and is not sent anywhere.
+This is stored locally in your browser on your computer. It is not synced to your Google or Mozilla account and is not sent anywhere.
 
 ## What the extension sends, and where
 
@@ -35,8 +35,8 @@ When you use **Find players on my network**, the extension checks addresses on y
 ## Permissions
 
 - **Storage**: to remember your players and settings.
-- **Side panel**: so you can keep the remote open beside the pages you browse.
-- **Access to your players' addresses** (optional, asked per player): so the extension can send commands to each player you add. Chrome asks you for each player's address separately. Removing a player removes that access.
+- **Side panel** (Chrome) / **sidebar** (Firefox): so you can keep the remote open beside the pages you browse.
+- **Access to your players' addresses** (optional, asked per player): so the extension can send commands to each player you add. Your browser asks you for each player's address separately. Removing a player removes that access.
 
 ## Deleting your data
 

@@ -8,13 +8,16 @@
   "scripts": {
     "lint": "eslint .",
     "test": "playwright test",
+    "test:chrome": "playwright test --project=chrome",
     "check": "npm run lint && npm test",
-    "build": "node scripts/build-zip.mjs"
+    "build": "node scripts/build.mjs",
+    "lint:firefox": "npm run build && web-ext lint --source-dir dist/firefox --self-hosted=false"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@playwright/test": "^1.65.0",
     "eslint": "^10.0.0",
-    "globals": "^17.0.0"
+    "globals": "^17.0.0",
+    "web-ext": "^10.9.0"
   }
 }

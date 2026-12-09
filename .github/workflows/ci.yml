@@ -34,7 +34,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox
       - run: npm test
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -48,18 +48,27 @@ jobs:
     needs: [lint, test]
     steps:
       - uses: actions/checkout@v7
-      - name: Build extension ZIP
-        run: node scripts/build-zip.mjs
-      - name: Check ZIP contents
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build Chrome and Firefox packages
+        run: npm run build
+      - name: Check package contents
         run: |
-          unzip -Z1 dist/*.zip | sort > files.txt
-          cat files.txt
-          # Only extension files may ship: no tests, docs, configs or node_modules.
-          if grep -vE '^(manifest\.json|popup\.html|panel\.html|popup\.css|popup\.js|LICENSE|icons/.*)$' files.txt; then
-            echo "Unexpected files in the extension ZIP"; exit 1
-          fi
+          for zip in dist/*.zip; do
+            echo "== $zip"
+            unzip -Z1 "$zip" | sort | tee files.txt
+            # Only extension files may ship: no tests, docs, configs or node_modules.
+            if grep -vE '^(manifest\.json|popup\.html|panel\.html|popup\.css|popup\.js|LICENSE|icons/.*)$' files.txt; then
+              echo "Unexpected files in $zip"; exit 1
+            fi
+          done
+      - name: Mozilla add-on linter (Firefox package)
+        run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
       - uses: actions/upload-artifact@v7
         with:
-          name: extension-zip
+          name: extension-packages
           path: dist/*.zip
           retention-days: 30

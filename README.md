@@ -1,16 +1,17 @@
-# Home Theater Remote for Chrome
+# Home Theater Remote
 
 [![CI](https://github.com/rykerwilliams/dune-hd-remote-chrome/actions/workflows/ci.yml/badge.svg)](https://github.com/rykerwilliams/dune-hd-remote-chrome/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/rykerwilliams/dune-hd-remote-chrome?label=download&color=ff9900)](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-4285F4?logo=googlechrome&logoColor=white)
+![Firefox](https://img.shields.io/badge/firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 ![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)
 
-A full on-screen remote control for **Dune HD** and **Zidoo** media players, as a Chrome extension. It talks directly to your players over your home network using their built-in network control — no app, account, or cloud service in between.
+A full on-screen remote control for **Dune HD** and **Zidoo** media players, as a browser extension for **Chrome** (and Edge, Brave and other Chromium browsers) and **Firefox**. It talks directly to your players over your home network using their built-in network control — no app, account, or cloud service in between.
 
 *Unofficial — not affiliated with or endorsed by Dune HD or Zidoo.*
 
-Use it as a popup, keep it open in Chrome's **side panel** while you browse, or open it in its own tab and drive the player from your keyboard.
+Use it as a popup, keep it open in Chrome's **side panel** or Firefox's **sidebar** while you browse, or open it in its own tab and drive the player from your keyboard.
 
 <p align="center">
   <img src="docs/remote.png" width="280" alt="The remote: power, color keys, arrow pad with OK, playback, volume and menu buttons">
@@ -44,11 +45,19 @@ Use it as a popup, keep it open in Chrome's **side panel** while you browse, or 
 
 ## Install
 
-1. Download the latest ZIP from [**Releases**](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest) (or **Code → Download ZIP**) and unzip it somewhere permanent — Chrome loads the extension from that folder.
+Store listings for Chrome and Firefox are coming. Until then:
+
+**Chrome, Edge, Brave**
+
+1. Download `home-theater-remote-chrome-…zip` from [**Releases**](https://github.com/rykerwilliams/dune-hd-remote-chrome/releases/latest) and unzip it somewhere permanent — the browser loads the extension from that folder.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Pin the extension (puzzle-piece icon → pin).
 5. Click the icon, pick the player type (Dune HD or Zidoo), give it a name, enter its IP address — or click **🔍 Find players on my network** (Dune: **Setup → Network**, or check your router), and click **Save & test**. Allow access when Chrome asks. To add more players, open settings (⚙) and click **+ Add another player**. Chrome asks once for each player's address.
+
+**Firefox** (140 or newer)
+
+Firefox only keeps signed add-ons installed, so until the add-on is on addons.mozilla.org you can try it temporarily: download `home-theater-remote-firefox-…zip` from Releases, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the ZIP. It stays until Firefox restarts.
 
 **Port:** Zidoo uses **9529**. For Dune, leave it at **80** for most models. Google-certified Android TV models (such as Homatics Box R 4K Plus and BOXY) use **11080**, and IP Control only works there while the Dune HD Media Center app is running.
 
@@ -113,7 +122,7 @@ npx playwright install chromium
 npm run check
 ```
 
-The Playwright tests drive the real popup against simulated Dune HD and Zidoo players built from responses captured from real devices. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The Playwright tests drive the real popup in Chrome and Firefox against simulated Dune HD and Zidoo players built from responses captured from real devices. `npm run build` makes both store packages. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

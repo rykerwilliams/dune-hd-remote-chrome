@@ -374,13 +374,18 @@ $("player").addEventListener("change", async e => {
   if (!$("nav").classList.contains("hidden")) showTab("nav");
 });
 
+// Keep the remote open beside the page: Chrome's side panel, or Firefox's sidebar.
+// Both must be opened straight from the click, so nothing is awaited before them.
 let windowId = null;
+const sidebarApi = globalThis.browser && globalThis.browser.sidebarAction;
+const hasSidePanel = !!(chrome.sidePanel || sidebarApi);
 $("openPanel").addEventListener("click", async () => {
   try {
-    await chrome.sidePanel.open({ windowId });
+    if (chrome.sidePanel) await chrome.sidePanel.open({ windowId });
+    else await sidebarApi.open();
     window.close();
   } catch (e) {
-    setStatus("bad", "Couldn't open side panel");
+    setStatus("bad", "Couldn't open the side panel");
   }
 });
 
@@ -802,6 +807,7 @@ document.addEventListener("keydown", e => {
     $("openTab").classList.add("hidden");
     $("openPanel").classList.add("hidden");
   }
+  if (!hasSidePanel) $("openPanel").classList.add("hidden");
   try { windowId = (await chrome.windows.getCurrent()).id; } catch (_) { /* side panel button will report it */ }
   const saved = await chrome.storage.local.get(["players", "currentId", "ip", "port", "tab"]);
   players = Array.isArray(saved.players) ? saved.players : [];
