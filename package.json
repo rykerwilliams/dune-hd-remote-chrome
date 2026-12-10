@@ -11,10 +11,12 @@
     "test:chrome": "playwright test --project=chrome",
     "check": "npm run lint && npm test",
     "build": "node scripts/build.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "lint:firefox": "npm run build && web-ext lint --source-dir dist/firefox --self-hosted=false"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@fontsource-variable/inter": "^5.3.1",
     "@playwright/test": "^1.65.0",
     "eslint": "^10.0.0",
     "globals": "^17.0.0",

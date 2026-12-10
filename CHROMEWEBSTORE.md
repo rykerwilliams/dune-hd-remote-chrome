@@ -87,7 +87,7 @@ Lets the user control media players on their home network (Dune HD and Zidoo) wi
 2. The Navigator on a Dune HD (mirroring the TV's file list) beside a Zidoo (browsing a network share).
 3. Adding a player, with "Find players on my network" results.
 
-Screenshots use sample data. Refresh them when the UI changes noticeably.
+Screenshots use sample data: fake players and public-domain titles, so they show no real network or library. Regenerate all store and README images with `npm run screenshots` (Node 20+) when the UI changes noticeably.
 
 ## Permissions Justification
 

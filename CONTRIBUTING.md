@@ -11,7 +11,7 @@ Thanks for helping! Bug reports from real players are the most useful thing you 
 | `tests/helpers/fake-browser.js` | Fakes the `chrome.*` APIs and simulates Dune HD and Zidoo players on a pretend network |
 | `tests/data/` | Real responses captured from players (serial numbers removed) |
 | `scripts/build.mjs`, `scripts/manifests.mjs` | Build the Chrome and Firefox packages; the Firefox manifest is generated from `manifest.json` |
-| `store-assets/`, `CHROMEWEBSTORE.md`, `FIREFOX-ADDONS.md`, `PRIVACY.md` | Store listings for Chrome and Firefox |
+| `store-assets/` (made by `scripts/screenshots.mjs`), `CHROMEWEBSTORE.md`, `FIREFOX-ADDONS.md`, `PRIVACY.md` | Store listings for Chrome and Firefox |
 
 `panel.html` must stay identical to `popup.html` apart from `<body class="panel">` — a test checks this.
 
