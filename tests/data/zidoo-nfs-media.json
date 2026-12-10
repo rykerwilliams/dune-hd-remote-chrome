@@ -1,30 +1,30 @@
 {
  "status": 200,
  "isExists": true,
- "perentPath": "/mnt/nfs/10.0.69.33#kids",
+ "perentPath": "/mnt/nfs/10.0.0.33#media",
  "filelist": [
   {
    "name": "@Recycle",
    "type": 0,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2F%40Recycle",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2F%40Recycle",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
    "modifyDate": 1672678902000
   },
   {
-   "name": "family",
+   "name": "photos",
    "type": 0,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ffamily",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fphotos",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
    "modifyDate": 1754871708000
   },
   {
-   "name": "karaoke",
+   "name": "audiobooks",
    "type": 0,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fkaraoke",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Faudiobooks",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
@@ -33,7 +33,7 @@
   {
    "name": "movies",
    "type": 0,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmovies",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
@@ -42,7 +42,7 @@
   {
    "name": "music",
    "type": 0,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmusic",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmusic",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
@@ -51,7 +51,7 @@
   {
    "name": "tv",
    "type": 0,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ftv",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Ftv",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
@@ -60,7 +60,7 @@
   {
    "name": "test",
    "type": 12,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ftest",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Ftest",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,
@@ -69,7 +69,7 @@
   {
    "name": "test.txt",
    "type": 4,
-   "path": "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Ftest.txt",
+   "path": "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Ftest.txt",
    "isBDMV": false,
    "isBluray": false,
    "length": 0,

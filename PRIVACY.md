@@ -9,7 +9,7 @@ Home Theater Remote is a browser extension (for Chrome and Firefox) that lets yo
 For each player you add, the extension saves:
 
 - the name you give it (for example "Living room"),
-- its address on your home network (for example `10.0.69.11`) and port,
+- its address on your home network (for example `10.0.0.11`) and port,
 - its type (Dune HD or Zidoo),
 
 plus which player and which tab (Remote or Navigator) you last used.

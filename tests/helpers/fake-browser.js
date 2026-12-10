@@ -4,7 +4,7 @@
 //
 // Configured by window.__TEST_CONFIG (set by tests/helpers/popup.js):
 //   store:   initial chrome.storage.local contents
-//   granted: host-permission origins already granted, e.g. ["http://10.0.69.11/*"]
+//   granted: host-permission origins already granted, e.g. ["http://10.0.0.11/*"]
 //   denyPermission: if true, chrome.permissions.request() returns false
 //   devices: { "<host[:port]>": device } — see dune()/zidoo() below; kind "web" is any other web server
 //   delays:  [{ match: "<substring of URL>", ms }] — slow down matching requests

@@ -6,13 +6,13 @@
    "navigator_path": [
     "Home",
     "Sources",
-    "tv-ended",
-    "M-A-S-H",
-    "Season 05"
+    "tv",
+    "Sample Show",
+    "Season 01"
    ],
    "navigator_top_item_id": "sources",
    "folder_type": "Sysdir",
-   "folder_id": "network_folder_id://NF006/M-A-S-H/Season 05",
+   "folder_id": "network_folder_id://NF001/Sample Show/Season 01",
    "view_params": {
     "kind": "list",
     "icon_view": false
@@ -20,152 +20,152 @@
    "items": [
     {
      "type": "regular",
-     "id": "MASH.1972.S05.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS-jessimer.nfo",
-     "caption": "MASH.1972.S05.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS-jessimer.nfo",
+     "id": "Sample.Show.S01.1080p.WEB-DL.x265.nfo",
+     "caption": "Sample.Show.S01.1080p.WEB-DL.x265.nfo",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//unknown_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E01.Bug.Out.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E01.Bug.Out.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E01.Pilot.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E01.Pilot.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E02.Margaret's.Engagement.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E02.Margaret's.Engagement.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E02.The.Captain's.Day.Off.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E02.The.Captain's.Day.Off.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E03.Out.of.Sight,.Out.of.Mind.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E03.Out.of.Sight,.Out.of.Mind.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E03.Near,.Far.and.Wide.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E03.Near,.Far.and.Wide.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E04.Lt.Radar.O'Reilly.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E04.Lt.Radar.O'Reilly.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E04.Episode.04.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E04.Episode.04.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E05.The.Nurses.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E05.The.Nurses.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E05.Episode.05.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E05.Episode.05.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E06.The.Abduction.of.Margaret.Houlihan.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E06.The.Abduction.of.Margaret.Houlihan.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E06.The.Captain's.Return.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E06.The.Captain's.Return.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E07.Dear.Sigmund.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E07.Dear.Sigmund.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E07.Episode.07.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E07.Episode.07.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E08.Mulcahy's.War.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E08.Mulcahy's.War.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E08.Episode.08.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E08.Episode.08.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E09.The.Korean.Surgeon.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E09.The.Korean.Surgeon.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E09.Episode.09.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E09.Episode.09.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E10.Hawkeye.Get.Your.Gun.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E10.Hawkeye.Get.Your.Gun.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E10.Episode.10.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E10.Episode.10.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E11.The.Colonel's.Horse.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E11.The.Colonel's.Horse.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E11.Episode.11.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E11.Episode.11.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E12.Exorcism.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E12.Exorcism.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E12.Episode.12.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E12.Episode.12.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E13.Hawk's.Nightmare.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E13.Hawk's.Nightmare.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E13.Episode.13.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E13.Episode.13.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E14.The.Most.Unforgettable.Characters.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E14.The.Most.Unforgettable.Characters.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E14.Episode.14.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E14.Episode.14.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E15.38.Across.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E15.38.Across.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E15.Episode.15.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E15.Episode.15.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E16.Ping.Pong.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E16.Ping.Pong.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E16.Episode.16.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E16.Episode.16.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E17.End.Run.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E17.End.Run.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E17.Episode.17.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E17.Episode.17.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E18.Hanky.Panky.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E18.Hanky.Panky.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E18.Episode.18.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E18.Episode.18.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E19.Hepatitis.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E19.Hepatitis.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E19.Episode.19.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E19.Episode.19.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E20.The.General's.Practitioner.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E20.The.General's.Practitioner.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E20.Episode.20.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E20.Episode.20.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E21.Movie.Tonight.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E21.Movie.Tonight.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E21.Episode.21.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E21.Episode.21.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E22.Souvenirs.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E22.Souvenirs.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E22.Episode.22.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E22.Episode.22.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E23.Post.Op.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E23.Post.Op.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E23.Episode.23.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E23.Episode.23.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     },
     {
      "type": "regular",
-     "id": "MASH.S05E24.Margaret's.Marriage.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
-     "caption": "MASH.S05E24.Margaret's.Marriage.1080p.HULU.WEB-DL.10bit.x265.HEVC.DD.2.0.NoLaughTrack-PHOCiS.mkv",
+     "id": "Sample.Show.S01E24.Goodbye,.Captain.1080p.WEB-DL.x265.mkv",
+     "caption": "Sample.Show.S01E24.Goodbye,.Captain.1080p.WEB-DL.x265.mkv",
      "icon": "/firmware_ext/alternative_skins/Silver/small_icons//video_file.aai"
     }
    ],

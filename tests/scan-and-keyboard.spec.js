@@ -7,26 +7,26 @@ test.describe("Find players on my network", () => {
     await openPopup(page, setup({
       players: [PLAYERS.dune],
       devices: {
-        "10.0.69.1": { kind: "web" },                 // router
-        "10.0.69.11": duneDevice(),                    // already added
-        "10.0.69.247": duneDevice({ playing: false }),
-        "10.0.69.217:9529": zidooDevice(),
+        "10.0.0.1": { kind: "web" },                 // router
+        "10.0.0.11": duneDevice(),                    // already added
+        "10.0.0.247": duneDevice({ playing: false }),
+        "10.0.0.217:9529": zidooDevice(),
       },
     }));
     await page.click("#gear");
     await page.click("#scan");
-    await expect(page.locator("#scanMsg")).toHaveText("Found 4 devices on 10.0.69.x. Click one to fill in the form.", { timeout: 20000 });
+    await expect(page.locator("#scanMsg")).toHaveText("Found 4 devices on 10.0.0.x. Click one to fill in the form.", { timeout: 20000 });
     const found = page.locator("#scanList li button");
     await expect(found).toHaveText([
-      "🎬 Zidoo player — 10.0.69.217",
-      "🌐 Web device (could be a Dune) — 10.0.69.1",
-      "🌐 Web device (could be a Dune) — 10.0.69.11 · already added",
-      "🌐 Web device (could be a Dune) — 10.0.69.247",
+      "🎬 Zidoo player — 10.0.0.217",
+      "🌐 Web device (could be a Dune) — 10.0.0.1",
+      "🌐 Web device (could be a Dune) — 10.0.0.11 · already added",
+      "🌐 Web device (could be a Dune) — 10.0.0.247",
     ]);
     await expect(found.nth(2)).toBeDisabled();
     await found.first().click();
     await expect(page.locator("#ptype")).toHaveValue("zidoo");
-    await expect(page.locator("#ip")).toHaveValue("10.0.69.217");
+    await expect(page.locator("#ip")).toHaveValue("10.0.0.217");
     await expect(page.locator("#port")).toHaveValue("9529");
   });
 
@@ -34,10 +34,10 @@ test.describe("Find players on my network", () => {
     await openPopup(page, setup({ players: [PLAYERS.dune] }));
     await page.click("#gear");
     await page.click("#scan");
-    await expect(page.locator("#scanMsg")).toContainText("10.0.69.x", { timeout: 20000 });
+    await expect(page.locator("#scanMsg")).toContainText("10.0.0.x", { timeout: 20000 });
     const hosts = await page.evaluate(() => [...new Set(window.__test.requests.filter(r => r.noCors).map(r => r.host.split(":")[0]))]);
     expect(hosts.length).toBe(254);
-    expect(hosts.every(h => h.startsWith("10.0.69."))).toBe(true);
+    expect(hosts.every(h => h.startsWith("10.0.0."))).toBe(true);
   });
 });
 
@@ -52,15 +52,15 @@ test.describe("Keyboard", () => {
   });
 
   test("typing in a text box doesn't press remote buttons", async ({ page }) => {
-    const p = await openPopup(page, setup({ devices: { "10.0.69.11": duneDevice({ playing: false }) } }));
+    const p = await openPopup(page, setup({ devices: { "10.0.0.11": duneDevice({ playing: false }) } }));
     await page.click("#tabNav");
     await page.fill("#navFilter", "");
-    await page.locator("#navFilter").pressSequentially("mash 5");
+    await page.locator("#navFilter").pressSequentially("show 5");
     expect(await p.requests("ir_code")).toEqual([]);
   });
 
   test("Enter on a focused Navigator item opens it instead of pressing OK", async ({ page }) => {
-    const p = await openPopup(page, setup({ devices: { "10.0.69.11": duneDevice({ playing: false }) } }));
+    const p = await openPopup(page, setup({ devices: { "10.0.0.11": duneDevice({ playing: false }) } }));
     await page.click("#tabNav");
     await expect(items(page)).toHaveCount(25);
     await items(page).nth(1).locator("button").focus();
@@ -70,7 +70,7 @@ test.describe("Keyboard", () => {
   });
 
   test("Backspace goes back in the Navigator", async ({ page }) => {
-    await openPopup(page, setup({ devices: { "10.0.69.11": duneDevice({ playing: false }) } }));
+    await openPopup(page, setup({ devices: { "10.0.0.11": duneDevice({ playing: false }) } }));
     await page.click("#tabNav");
     await expect(items(page)).toHaveCount(25);
     await page.locator("body").press("Backspace");
@@ -86,7 +86,7 @@ test.describe("Layouts", () => {
   });
 
   test("remembers the Navigator tab", async ({ page }) => {
-    await openPopup(page, setup({ store: { tab: "nav" }, devices: { "10.0.69.11": duneDevice({ playing: false }) } }));
+    await openPopup(page, setup({ store: { tab: "nav" }, devices: { "10.0.0.11": duneDevice({ playing: false }) } }));
     await expect(page.locator("#nav")).toBeVisible();
     await expect(items(page)).toHaveCount(25);
   });

@@ -7,21 +7,22 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const readJson = f => JSON.parse(fs.readFileSync(path.join(ROOT, "tests/data", f), "utf8"));
 
-// Real responses captured from a Dune HD SmartBox 4K Plus II and a Zidoo Z9X Pro
-// (serial numbers removed).
+// Responses captured from a Dune HD SmartBox 4K Plus II and a Zidoo Z9X Pro, with the
+// structure and encoding kept exactly and serial numbers, addresses, folder and file names
+// replaced by made-up ones.
 export const DATA = {
   duneUiNavigator: readJson("dune-ui-state-navigator.json"),
   duneStatusPlaying: readJson("dune-status-playing.json"),
   zidooDevices: readJson("zidoo-devices.json"),
   zidooNfsShares: readJson("zidoo-nfs-shares.json"),
-  zidooNfsKids: readJson("zidoo-nfs-kids.json"),
+  zidooNfsMedia: readJson("zidoo-nfs-media.json"),
   zidooNfsMovies: readJson("zidoo-nfs-movies.json"),
 };
 
 export const PLAYERS = {
-  dune: { id: "d1", name: "Living room", ip: "10.0.69.11", port: "80", type: "dune" },
-  dune2: { id: "d2", name: "Basement", ip: "10.0.69.247", port: "80", type: "dune" },
-  zidoo: { id: "z1", name: "Theater", ip: "10.0.69.217", port: "9529", type: "zidoo" },
+  dune: { id: "d1", name: "Living room", ip: "10.0.0.11", port: "80", type: "dune" },
+  dune2: { id: "d2", name: "Basement", ip: "10.0.0.247", port: "80", type: "dune" },
+  zidoo: { id: "z1", name: "Theater", ip: "10.0.0.217", port: "9529", type: "zidoo" },
 };
 
 export const origin = p => `http://${p.ip}/*`;
@@ -34,12 +35,12 @@ export function duneDevice({ playing = true, ui = DATA.duneUiNavigator } = {}) {
   };
 }
 
-export const NFS_KIDS = "/mnt/nfs/10.0.69.33#kids";
-export const KIDS_FILES = {
+export const NFS_MEDIA = "/mnt/nfs/10.0.0.33#media";
+export const MEDIA_FILES = {
   status: 200,
   filelist: [
-    { name: "Bluey S01", type: 0, path: `${NFS_KIDS}/Bluey S01` },
-    { name: "Moana.mkv", type: 2, path: `${NFS_KIDS}/Moana.mkv` },
+    { name: "Cartoons S01", type: 0, path: `${NFS_MEDIA}/Cartoons S01` },
+    { name: "Metropolis.mkv", type: 2, path: `${NFS_MEDIA}/Metropolis.mkv` },
   ],
 };
 
@@ -49,12 +50,12 @@ export function zidooDevice({ playing = null, files = {}, hosts = {} } = {}) {
     devices: DATA.zidooDevices,
     playing,
     hosts: {
-      "/mnt/nfs/|1004": { status: 200, hosts: [{ name: "10.0.69.33", ip: "10.0.69.33", type: 1004 }] },
+      "/mnt/nfs/|1004": { status: 200, hosts: [{ name: "10.0.0.33", ip: "10.0.0.33", type: 1004 }] },
       ...hosts,
     },
     files: {
-      "10.0.69.33|1004": DATA.zidooNfsShares,
-      [`${NFS_KIDS}|0`]: KIDS_FILES,
+      "10.0.0.33|1004": DATA.zidooNfsShares,
+      [`${NFS_MEDIA}|0`]: MEDIA_FILES,
       ...files,
     },
   };
@@ -66,9 +67,9 @@ export function setup({ players = [PLAYERS.dune], current, devices, granted, sto
     store: { players, currentId: current || players[0]?.id, ...store },
     granted: granted || players.map(origin),
     devices: devices || {
-      "10.0.69.11": duneDevice(),
-      "10.0.69.247": duneDevice({ playing: false }),
-      "10.0.69.217:9529": zidooDevice(),
+      "10.0.0.11": duneDevice(),
+      "10.0.0.247": duneDevice({ playing: false }),
+      "10.0.0.217:9529": zidooDevice(),
     },
     ...rest,
   };

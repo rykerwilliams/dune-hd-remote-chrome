@@ -149,8 +149,8 @@ async function call(params, quiet) {
 
 // ---------- Zidoo driver ----------
 // Zidoo hands out some paths already form-encoded, the way Java's URLEncoder writes them:
-// "/" as %2F and spaces as "+" ("%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2FMy+Movie"). Others are
-// plain ("/mnt/nfs/", "10.0.69.33"). An encoded path never contains a raw "/".
+// "/" as %2F and spaces as "+" ("%2Fmnt%2Fnfs%2F10.0.0.33%23media%2FMy+Movie"). Others are
+// plain ("/mnt/nfs/", "10.0.0.33"). An encoded path never contains a raw "/".
 const zIsEncoded = p => !String(p).includes("/") && String(p).includes("%");
 function zPlainPath(p) {
   p = String(p);
@@ -165,7 +165,7 @@ function zQuery(params) {
     .map(([k, v]) => `${encodeURIComponent(k)}=${k === "path" && zIsEncoded(v) ? v : encodeURIComponent(v)}`)
     .join("&");
 }
-// Zidoo's "name" can arrive garbled for non-English characters ("Â¡Three Amigos!"),
+// Zidoo's "name" can arrive garbled for non-English characters ("Â¡Hola Amigos!"),
 // while the path is encoded correctly, so take the name from the path when possible.
 // The garbling is UTF-8 read as Latin-1/Windows-1252, which leaves telltale "Â", "Ã" or "â€".
 function zName(item) {
@@ -777,7 +777,7 @@ async function zOpen(it) {
 }
 
 // Rebuild the Navigator path (device › server › share › folders) for a file on the Zidoo,
-// e.g. "/mnt/nfs/10.0.69.33#kids/movies/Coco [2017]/Coco.mkv". Network storage is mounted as
+// e.g. "/mnt/nfs/10.0.0.33#media/movies/Nosferatu [1922]/Nosferatu.mkv". Network storage is mounted as
 // "<device path>/<server>#<share>/...". Returns null if the file isn't under a known device.
 async function zStackFor(filePath) {
   if (!filePath || !filePath.startsWith("/")) return null;

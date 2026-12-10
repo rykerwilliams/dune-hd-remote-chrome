@@ -1,15 +1,15 @@
 // Zidoo players, using responses captured from a real Z9X Pro where available.
 import {
-  test, expect, openPopup, setup, zidooDevice, items, waitForRequest, PLAYERS, NFS_KIDS, KIDS_FILES, DATA,
+  test, expect, openPopup, setup, zidooDevice, items, waitForRequest, PLAYERS, NFS_MEDIA, MEDIA_FILES, DATA,
 } from "./helpers/popup.js";
 
 const zidooOnly = (deviceOpts, extra = {}) => setup({
   players: [PLAYERS.zidoo],
-  devices: { "10.0.69.217:9529": zidooDevice(deviceOpts) },
+  devices: { "10.0.0.217:9529": zidooDevice(deviceOpts) },
   ...extra,
 });
 
-const MOVIE = { status: 1, title: "Oppenheimer (2023)", path: "/mnt/nfs/10.0.69.33#movies/Oppenheimer.mkv", duration: 10800000, currentPosition: 3600000 };
+const MOVIE = { status: 1, title: "Oppenheimer (2023)", path: "/mnt/nfs/10.0.0.33#movies/Oppenheimer.mkv", duration: 10800000, currentPosition: 3600000 };
 
 test("remote buttons send Zidoo key names", async ({ page }) => {
   await openPopup(page, zidooOnly());
@@ -22,7 +22,7 @@ test("remote buttons send Zidoo key names", async ({ page }) => {
   await expect.poll(async () => (await page.evaluate(() => window.__test.requests.filter(r => r.path.endsWith("sendkey")).at(-1).params.key)))
     .toBe("Key.Home");
   const req = await page.evaluate(() => window.__test.requests.find(r => r.path.endsWith("sendkey")));
-  expect(req.host).toBe("10.0.69.217:9529");
+  expect(req.host).toBe("10.0.0.217:9529");
 });
 
 test("buttons a Zidoo doesn't have are greyed out", async ({ page }) => {
@@ -51,68 +51,68 @@ test.describe("Navigator", () => {
     await items(page).filter({ hasText: "NFS" }).locator("button").click();
     await expect(page.locator("#crumbs")).toHaveText("Devices › NFS");
     await items(page).first().locator("button").click();
-    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33");
+    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.0.33");
     await items(page).first().locator("button").click();
-    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids");
-    await expect(items(page)).toHaveText(["📁Bluey S01", "🎬Moana.mkv"]);
+    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.0.33 › media");
+    await expect(items(page)).toHaveText(["📁Cartoons S01", "🎬Metropolis.mkv"]);
 
     // The Zidoo gave the share's path already encoded; it must go back encoded once, not twice.
     const req = await p.last("getFileList");
-    expect(req.params.path).toBe(NFS_KIDS);
-    expect(req.url).toContain("path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids");
+    expect(req.params.path).toBe(NFS_MEDIA);
+    expect(req.url).toContain("path=%2Fmnt%2Fnfs%2F10.0.0.33%23media");
     expect(req.url).not.toContain("%25");
   });
 
   test("opens movie folders whose names have spaces (real listing)", async ({ page }) => {
-    const MOVIES = `${NFS_KIDS}/movies`;
-    const BITXMAS = `${MOVIES}/8-Bit Christmas [2021]`;
+    const MOVIES = `${NFS_MEDIA}/movies`;
+    const GENERAL_DIR = `${MOVIES}/The General [1926]`;
     const p = await openPopup(page, zidooOnly({
       files: {
-        [`${NFS_KIDS}|0`]: DATA.zidooNfsKids,
+        [`${NFS_MEDIA}|0`]: DATA.zidooNfsMedia,
         [`${MOVIES}|0`]: DATA.zidooNfsMovies,
-        [`${BITXMAS}|0`]: { status: 200, filelist: [{ name: "8-Bit Christmas (2021).mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D%2F8-Bit+Christmas+%282021%29.mkv" }] },
+        [`${GENERAL_DIR}|0`]: { status: 200, filelist: [{ name: "The General (1926).mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmovies%2FThe+General+%5B1926%5D%2FThe+General+%281926%29.mkv" }] },
       },
     }));
     await page.click("#tabNav");
-    for (const name of ["NFS", "10.0.69.33", "kids", "movies"]) {
+    for (const name of ["NFS", "10.0.0.33", "media", "movies"]) {
       await items(page).filter({ hasText: new RegExp(`${name}$`, "u") }).locator("button").click();
       await expect(page.locator("#crumbs")).toContainText(name);
     }
     await expect(items(page)).toHaveText([
-      "📁8-Bit Christmas [2021]", "📁A Bug's Life [1998]", "📁Bill & Ted's Excellent Adventure [1989]",
-      "📁WALL·E [2008]", "📁¡Three Amigos! [1986]",
-      "🎬A Chipmunk Christmas Movie [360p].mp4", "🎬The.Mighty.Ducks.1992.1080p.BRRip.DDP.5.1.H.265.-iVy.mkv",
+      "📁The General [1926]", "📁Charlie's Holiday [1925]", "📁Mom & Pop's Big Day [1950]",
+      "📁STAR·LIGHT [1951]", "📁¡Hola Amigos! [1955]",
+      "🎬A Holiday Short [360p].mp4", "🎬The.Big.Game.1952.1080p.WEB.H.265.mkv",
     ]);
-    await items(page).filter({ hasText: "8-Bit Christmas" }).locator("button").click();
-    await expect(items(page)).toHaveText(["🎬8-Bit Christmas (2021).mkv"]);
-    expect((await p.last("getFileList")).params.path).toBe(BITXMAS);
+    await items(page).filter({ hasText: "The General" }).locator("button").click();
+    await expect(items(page)).toHaveText(["🎬The General (1926).mkv"]);
+    expect((await p.last("getFileList")).params.path).toBe(GENERAL_DIR);
     await items(page).first().locator("button").click();
     const play = await waitForRequest(page, "openFile");
-    expect(play.params.path).toBe(`${BITXMAS}/8-Bit Christmas (2021).mkv`);
+    expect(play.params.path).toBe(`${GENERAL_DIR}/The General (1926).mkv`);
     // Sent exactly as the Zidoo listed it.
-    expect(play.url).toContain("path=%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2F8-Bit+Christmas+%5B2021%5D%2F8-Bit+Christmas+%282021%29.mkv&");
+    expect(play.url).toContain("path=%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmovies%2FThe+General+%5B1926%5D%2FThe+General+%281926%29.mkv&");
   });
 
   test("clicking a file plays it", async ({ page }) => {
     await openPopup(page, zidooOnly());
     await page.click("#tabNav");
-    for (const name of ["NFS", "10.0.69.33", "kids"]) {
+    for (const name of ["NFS", "10.0.0.33", "media"]) {
       await items(page).filter({ hasText: name }).locator("button").click();
       await expect(page.locator("#crumbs")).toContainText(name);
     }
-    await items(page).filter({ hasText: "Moana.mkv" }).locator("button").click();
-    expect((await waitForRequest(page, "openFile")).params.path).toBe(`${NFS_KIDS}/Moana.mkv`);
+    await items(page).filter({ hasText: "Metropolis.mkv" }).locator("button").click();
+    expect((await waitForRequest(page, "openFile")).params.path).toBe(`${NFS_MEDIA}/Metropolis.mkv`);
     await expect(page.locator("#navMsg")).toHaveText("Playing on the TV.");
   });
 
   test("an NFS folder that comes back empty is retried with the NFS code", async ({ page }) => {
-    await openPopup(page, zidooOnly({ files: { [`${NFS_KIDS}|0`]: { status: 200, filelist: [] }, [`${NFS_KIDS}|1004`]: KIDS_FILES } }));
+    await openPopup(page, zidooOnly({ files: { [`${NFS_MEDIA}|0`]: { status: 200, filelist: [] }, [`${NFS_MEDIA}|1004`]: MEDIA_FILES } }));
     await page.click("#tabNav");
-    for (const name of ["NFS", "10.0.69.33", "kids"]) {
+    for (const name of ["NFS", "10.0.0.33", "media"]) {
       await items(page).filter({ hasText: name }).locator("button").click();
       await expect(page.locator("#crumbs")).toContainText(name);
     }
-    await expect(items(page)).toHaveText(["📁Bluey S01", "🎬Moana.mkv"]);
+    await expect(items(page)).toHaveText(["📁Cartoons S01", "🎬Metropolis.mkv"]);
   });
 
   test("a double-click while a folder loads doesn't open two levels", async ({ page }) => {
@@ -121,14 +121,14 @@ test.describe("Navigator", () => {
     const nfs = items(page).filter({ hasText: "NFS" }).locator("button");
     await nfs.click();
     await nfs.click(); // still on screen while NFS loads
-    await expect(items(page)).toHaveText(["🖥️10.0.69.33"]);
+    await expect(items(page)).toHaveText(["🖥️10.0.0.33"]);
     await expect(page.locator("#crumbs")).toHaveText("Devices › NFS");
   });
 
   test("Back and Top", async ({ page }) => {
     await openPopup(page, zidooOnly());
     await page.click("#tabNav");
-    for (const name of ["NFS", "10.0.69.33"]) {
+    for (const name of ["NFS", "10.0.0.33"]) {
       await items(page).filter({ hasText: name }).locator("button").click();
       await expect(page.locator("#crumbs")).toContainText(name);
     }
@@ -140,58 +140,58 @@ test.describe("Navigator", () => {
   });
 
   test("shows the player's own error message", async ({ page }) => {
-    await openPopup(page, zidooOnly({ files: { "10.0.69.33|1004": { status: 804, msg: "Url error" }, "10.0.69.33|0": { status: 804, msg: "Url error" } } }));
+    await openPopup(page, zidooOnly({ files: { "10.0.0.33|1004": { status: 804, msg: "Url error" }, "10.0.0.33|0": { status: 804, msg: "Url error" } } }));
     await page.click("#tabNav");
-    for (const name of ["NFS", "10.0.69.33"]) await items(page).filter({ hasText: name }).locator("button").click();
+    for (const name of ["NFS", "10.0.0.33"]) await items(page).filter({ hasText: name }).locator("button").click();
     await expect(page.locator("#navMsg")).toContainText("player said: Url error");
   });
 });
 
 test("a device that isn't a Zidoo is reported, not shown as connected", async ({ page }) => {
-  await openPopup(page, setup({ players: [PLAYERS.zidoo], devices: { "10.0.69.217:9529": { kind: "web" } } }));
+  await openPopup(page, setup({ players: [PLAYERS.zidoo], devices: { "10.0.0.217:9529": { kind: "web" } } }));
   await expect(page.locator("#state")).toContainText("didn't answer like a Zidoo player");
 });
 
 test.describe("Navigator follows what's playing", () => {
-  const MOVIES = `${NFS_KIDS}/movies`;
-  const COCO = `${MOVIES}/Coco [2017]`;
-  const cocoFolder = {
+  const MOVIES = `${NFS_MEDIA}/movies`;
+  const FILM_DIR = `${MOVIES}/Nosferatu [1922]`;
+  const filmFolder = {
     status: 200,
     filelist: [
-      { name: "Coco (2017) - Extras.mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FCoco+%5B2017%5D%2FCoco+%282017%29+-+Extras.mkv" },
-      { name: "Coco (2017).mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FCoco+%5B2017%5D%2FCoco+%282017%29.mkv" },
+      { name: "Nosferatu (1922) - Extras.mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmovies%2FNosferatu+%5B1922%5D%2FNosferatu+%281922%29+-+Extras.mkv" },
+      { name: "Nosferatu (1922).mkv", type: 2, path: "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmovies%2FNosferatu+%5B1922%5D%2FNosferatu+%281922%29.mkv" },
     ],
   };
-  const playingCoco = path => ({ status: 1, title: "Coco", path, duration: 6300000, currentPosition: 600000 });
-  const files = { [`${NFS_KIDS}|0`]: DATA.zidooNfsKids, [`${MOVIES}|0`]: DATA.zidooNfsMovies, [`${COCO}|0`]: cocoFolder };
+  const playingFilm = path => ({ status: 1, title: "Nosferatu", path, duration: 6300000, currentPosition: 600000 });
+  const files = { [`${NFS_MEDIA}|0`]: DATA.zidooNfsMedia, [`${MOVIES}|0`]: DATA.zidooNfsMovies, [`${FILM_DIR}|0`]: filmFolder };
 
   for (const [label, path] of [
-    ["a plain path", `${COCO}/Coco (2017).mkv`],
-    ["an encoded path", "%2Fmnt%2Fnfs%2F10.0.69.33%23kids%2Fmovies%2FCoco+%5B2017%5D%2FCoco+%282017%29.mkv"],
+    ["a plain path", `${FILM_DIR}/Nosferatu (1922).mkv`],
+    ["an encoded path", "%2Fmnt%2Fnfs%2F10.0.0.33%23media%2Fmovies%2FNosferatu+%5B1922%5D%2FNosferatu+%281922%29.mkv"],
   ]) {
     test(`opens at the playing file's folder (${label})`, async ({ page }) => {
-      await openPopup(page, zidooOnly({ playing: playingCoco(path), files }));
+      await openPopup(page, zidooOnly({ playing: playingFilm(path), files }));
       await expect(page.locator("#state")).toHaveText("Playing");
       await page.click("#tabNav");
-      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids › movies › Coco [2017]");
-      await expect(items(page)).toHaveText(["🎬Coco (2017) - Extras.mkv", "▶️Coco (2017).mkv"]);
-      await expect(page.locator("#navList button.playing")).toHaveText("▶️Coco (2017).mkv");
+      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.0.33 › media › movies › Nosferatu [1922]");
+      await expect(items(page)).toHaveText(["🎬Nosferatu (1922) - Extras.mkv", "▶️Nosferatu (1922).mkv"]);
+      await expect(page.locator("#navList button.playing")).toHaveText("▶️Nosferatu (1922).mkv");
       // Back walks up the real folders.
       await page.click("#navBack");
-      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids › movies");
+      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.0.33 › media › movies");
       await page.click("#navBack");
       await page.click("#navBack");
-      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33");
-      await expect(items(page)).toHaveText(["📁kids"]);
+      await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.0.33");
+      await expect(items(page)).toHaveText(["📁media"]);
     });
   }
 
   test("clicking the Now Playing title shows its folder", async ({ page }) => {
-    await openPopup(page, zidooOnly({ playing: playingCoco(`${COCO}/Coco (2017).mkv`), files }));
+    await openPopup(page, zidooOnly({ playing: playingFilm(`${FILM_DIR}/Nosferatu (1922).mkv`), files }));
     await expect(page.locator("#npTitle")).toHaveClass(/link/);
     await page.click("#npTitle");
     await expect(page.locator("#nav")).toBeVisible();
-    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.69.33 › kids › movies › Coco [2017]");
+    await expect(page.locator("#crumbs")).toHaveText("Devices › NFS › 10.0.0.33 › media › movies › Nosferatu [1922]");
   });
 
   test("with nothing playing it opens where it was", async ({ page }) => {
@@ -201,7 +201,7 @@ test.describe("Navigator follows what's playing", () => {
   });
 
   test("a file outside any known storage leaves the Navigator at the top", async ({ page }) => {
-    await openPopup(page, zidooOnly({ playing: playingCoco("http://example.local/stream.mkv") }));
+    await openPopup(page, zidooOnly({ playing: playingFilm("http://example.local/stream.mkv") }));
     await page.click("#tabNav");
     await expect(page.locator("#crumbs")).toHaveText("Devices");
     await expect(page.locator("#npTitle")).not.toHaveClass(/link/);
